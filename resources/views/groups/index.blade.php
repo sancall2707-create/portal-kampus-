@@ -65,7 +65,7 @@
             'rejected' => 'Ditolak',
         ];
     @endphp
-    <div class="-mx-4 overflow-x-auto no-scrollbar sm:mx-0">
+    <div class="-mx-4 overflow-x-auto no-scrollbar fade-x sm:mx-0">
         <div class="flex w-max items-center gap-2 px-4 text-xs sm:px-0">
             @foreach($filters as $key => $label)
                 <a href="{{ route('groups.index', ['status' => $key]) }}"

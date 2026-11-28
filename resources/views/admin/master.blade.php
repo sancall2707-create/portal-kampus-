@@ -31,20 +31,20 @@
     {{-- Unit sekolah --}}
     <section class="rounded-2xl border border-slate-200 bg-white shadow-card dark:border-white/10 dark:bg-slate-800/60 overflow-hidden">
         <header class="border-b border-slate-100 px-4 py-4 dark:border-white/10 sm:px-5">
-            <h3 class="font-display text-base text-slate-900 dark:text-white">Struktur Unit Sekolah</h3>
+            <h3 class="font-display text-lg text-slate-900 dark:text-white">Struktur Unit Sekolah</h3>
             <p class="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">Jenjang pendidikan di bawah naungan Kampus Pangudi Luhur Deltamas.</p>
         </header>
-        <div class="grid grid-cols-2 gap-3 p-4 lg:grid-cols-4">
+        <div class="grid grid-cols-1 gap-3 p-4 min-[420px]:grid-cols-2 lg:grid-cols-4">
             @foreach($units as $u)
-                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-white/10 dark:bg-white/5">
-                    <div class="flex items-start justify-between gap-2">
-                        <span class="font-display text-lg font-semibold text-slate-900 dark:text-white">{{ $u->code }}</span>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-display text-base font-semibold text-slate-900 dark:text-white">{{ $u->code }}</span>
                         <span class="shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide {{ $u->is_active ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-slate-300' }}">
                             {{ $u->is_active ? 'Aktif' : 'Nonaktif' }}
                         </span>
                     </div>
-                    <p class="mt-1 text-xs leading-snug text-slate-700 dark:text-slate-300">{{ $u->name }}</p>
-                    <p class="mt-2 font-mono text-[11px] text-slate-600 dark:text-slate-400">{{ $u->staff_count }} pegawai aktif</p>
+                    <p class="mt-1.5 text-[13px] leading-snug text-slate-700 dark:text-slate-300">{{ $u->name }}</p>
+                    <p class="mt-2.5 text-[12px] font-semibold text-blue-700 dark:text-blue-300">{{ $u->staff_count }} pegawai aktif</p>
                 </div>
             @endforeach
         </div>

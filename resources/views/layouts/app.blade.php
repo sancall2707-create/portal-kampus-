@@ -140,7 +140,7 @@
     </aside>
 @endauth
 
-    <div class="flex min-h-screen flex-col pb-[8rem] lg:pb-0 @auth lg:pl-[18rem] @endauth">
+    <div class="flex min-h-screen flex-col pb-[7rem] lg:pb-0 @auth lg:pl-[18rem] @endauth">
         <header class="sticky top-0 z-30 border-b border-slate-200/70 bg-slate-50/85 backdrop-blur-xl dark:border-white/5 dark:bg-slate-950/80">
             <div class="flex h-[4.25rem] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
                 <div class="min-w-0">
@@ -179,7 +179,7 @@
             </div>
         </header>
 
-        <main class="w-full min-w-0 flex-1">
+        <main class="mx-auto w-full min-w-0 max-w-5xl flex-1">
             @if(session('impersonator_id'))
                 {{-- Pita peringatan mode simulasi akun agar koordinator tidak lupa keluar --}}
                 <div class="flex flex-col gap-3 border-b border-amber-300 bg-amber-100 px-4 py-3 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
@@ -210,7 +210,7 @@
 
     @auth
     {{-- Navigasi bawah melayang (ponsel). Di desktop diganti sidebar. --}}
-    <nav class="fixed inset-x-3 bottom-3 z-30 lg:hidden safe-bottom" aria-label="Navigasi utama">
+    <nav class="fixed inset-x-4 bottom-3 z-30 mx-auto max-w-md lg:hidden safe-bottom sm:max-w-lg" aria-label="Navigasi utama">
         <div class="grid grid-cols-5 gap-1 rounded-[1.75rem] border border-slate-200/80 bg-white/[0.97] p-2 shadow-[0_14px_34px_-14px_rgba(15,27,51,0.4)] backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/[0.97]">
             @foreach($bottomTabs as $tab)
                 @php $on = request()->routeIs($tab['pattern']); @endphp

@@ -57,7 +57,7 @@
     @endif
 
     <!-- Sub navigasi: satu baris, geser horizontal -->
-    <div class="-mx-4 sm:mx-0 overflow-x-auto no-scrollbar">
+    <div class="-mx-4 sm:mx-0 overflow-x-auto no-scrollbar fade-x">
         <div class="flex w-max items-center gap-2 px-4 sm:px-0 text-xs">
             @foreach($tabs as $key => $t)
                 <a href="{{ route('operational.index', ['tab' => $key]) }}"

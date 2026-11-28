@@ -38,7 +38,7 @@
     @php
         $tabs = ['all' => 'Semua', 'campus' => 'Kampus', 'unit' => 'Unit Saya'];
     @endphp
-    <div class="-mx-4 sm:mx-0 overflow-x-auto no-scrollbar">
+    <div class="-mx-4 sm:mx-0 overflow-x-auto no-scrollbar fade-x">
         <div class="flex w-max items-center gap-2 px-4 sm:px-0 text-xs">
             @foreach($tabs as $key => $label)
                 <a href="{{ route('announcements.index', ['filter' => $key]) }}"

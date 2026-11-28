@@ -43,7 +43,7 @@
             'personal' => ['label' => 'Pribadi', 'active' => 'bg-emerald-600 border-transparent text-white shadow-sm'],
         ];
     @endphp
-    <div class="-mx-4 sm:mx-0 overflow-x-auto no-scrollbar">
+    <div class="-mx-4 sm:mx-0 overflow-x-auto no-scrollbar fade-x">
         <div class="flex w-max items-center gap-2 px-4 sm:px-0 text-xs">
             @foreach($tabs as $key => $tab)
                 <a href="{{ route('agendas.index', ['category' => $key]) }}"

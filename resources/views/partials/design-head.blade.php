@@ -96,6 +96,8 @@
 
     code, pre, kbd { font-family: 'JetBrains Mono', monospace; }
     .font-mono { font-family: 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+    .fade-x { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+    @media (min-width: 640px) { .fade-x { -webkit-mask-image: none; mask-image: none; } }
 
     .font-display {
         font-family: 'Plus Jakarta Sans', sans-serif;
@@ -140,7 +142,8 @@
         border-radius: 0.875rem;
     }
 
-    button.rounded-xl, a.rounded-xl, .rounded-xl.border { border-radius: 999px; }
+    button.rounded-xl, a.rounded-xl:not(.block) { border-radius: 999px; }
+    div.rounded-xl, section.rounded-xl { border-radius: 1rem; }
     input.rounded-xl, select.rounded-xl, textarea.rounded-xl { border-radius: 0.875rem; }
 
     /* Area sentuh minimum 44px untuk tombol & tautan utama di layar kecil */

@@ -2,11 +2,11 @@
 <html lang="id" class="dark">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Masuk — SIAP PL Deltamas</title>
     @include('partials.design-head')
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#102433">
+    <meta name="theme-color" content="#16316e">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="SIAP PL">
@@ -14,22 +14,24 @@
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-800 antialiased selection:bg-blue-800 selection:text-white dark:bg-slate-950 dark:text-slate-100">
     <div class="grid min-h-screen lg:grid-cols-[minmax(0,0.9fr)_minmax(22rem,1fr)]">
-        <aside class="relative hidden flex-col justify-between bg-ink-950 px-10 py-10 text-white lg:flex">
+        <aside class="bg-brand relative hidden flex-col justify-between overflow-hidden px-10 py-10 lg:flex">
+            <span class="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-white/[0.06]"></span>
+            <span class="pointer-events-none absolute -bottom-32 -left-10 h-72 w-72 rounded-full bg-white/[0.05]"></span>
             <div class="flex items-center gap-3">
-                <span class="grid h-12 w-12 place-items-center rounded-full bg-white p-1 ring-2 ring-gold-500/80">
+                <span class="grid h-12 w-12 place-items-center rounded-full bg-white p-1 ring-2 ring-white/40">
                     <img src="{{ asset('images/logo-pangudi-luhur.png') }}" alt="Logo PL Deltamas" class="h-full w-full rounded-full object-contain" />
                 </span>
                 <span>
                     <span class="block font-display text-xl font-semibold">SIAP PL Deltamas</span>
-                    <span class="block text-xs text-slate-600 dark:text-slate-400">Yayasan Pangudi Luhur — Kampus Deltamas</span>
+                    <span class="block text-xs text-white/75">Yayasan Pangudi Luhur — Kampus Deltamas</span>
                 </span>
             </div>
             <div class="max-w-md space-y-4">
-                <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-400">Sistem Informasi & Administrasi Pegawai</p>
+                <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-white/70">Sistem Informasi & Administrasi Pegawai</p>
                 <h1 class="font-display text-4xl leading-tight">Satu pintu untuk staf, guru, dan pimpinan kampus.</h1>
-                <p class="text-sm leading-relaxed text-slate-300">Siaran, agenda, perizinan, fasilitas, operasional lapangan, dan persuratan tetap di alur yang sama.</p>
+                <p class="text-sm leading-relaxed text-white/85">Siaran, agenda, perizinan, fasilitas, operasional lapangan, dan persuratan tetap di alur yang sama.</p>
             </div>
-            <p class="text-xs text-slate-600 dark:text-slate-300">&copy; 2026 Yayasan Pangudi Luhur Kota Deltamas · Dilindungi Hak Cipta</p>
+            <p class="text-xs text-white/70">&copy; 2026 Yayasan Pangudi Luhur Kota Deltamas · Dilindungi Hak Cipta</p>
         </aside>
 
         <main class="flex flex-col">
@@ -42,8 +44,8 @@
                 </a>
                 <div class="ml-auto flex items-center gap-3">
                     <a href="{{ route('landing') }}" class="text-xs font-semibold text-blue-700 hover:underline dark:text-blue-300">Daftar Akun Testing</a>
-                    <button type="button" onclick="toggleTheme()" class="grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" title="Ganti Tema">
-                        <i class="bi bi-sun-fill hidden text-amber-500 dark:inline"></i>
+                    <button type="button" onclick="toggleTheme()" class="grid h-11 w-11 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 dark:border-white/10 dark:bg-slate-900 dark:text-slate-200" title="Ganti Tema">
+                        <i class="bi bi-sun-fill hidden text-blue-300 dark:inline"></i>
                         <i class="bi bi-moon-stars-fill inline dark:hidden"></i>
                     </button>
                 </div>
@@ -72,7 +74,7 @@
                         <div>
                             <label for="login" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">NIP Pegawai / Email</label>
                             <div class="relative">
-                                <input type="text" id="login" name="login" value="{{ old('login') }}" placeholder="Contoh: PL0001, PL2002" required autofocus class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 pr-11 font-mono text-sm tracking-wide text-slate-900 placeholder-slate-400 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                                <input type="text" id="login" name="login" value="{{ old('login') }}" placeholder="Contoh: PL0001, PL2002" required autofocus class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 pr-11 font-mono text-sm tracking-wide text-slate-900 placeholder-slate-400 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                                 <span class="absolute right-3.5 top-3.5 text-sm text-slate-600 dark:text-slate-400"><i class="bi bi-person-badge"></i></span>
                             </div>
                         </div>
@@ -82,7 +84,7 @@
                                 <span class="text-[11px] text-slate-600 dark:text-slate-300">Default: <code class="font-mono font-bold text-blue-700 dark:text-blue-300">password123</code></span>
                             </div>
                             <div class="relative">
-                                <input type="password" id="password" name="password" placeholder="Password akun" required class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 pr-11 font-mono text-sm tracking-wide text-slate-900 placeholder-slate-400 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                                <input type="password" id="password" name="password" placeholder="Password akun" required class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 pr-11 font-mono text-sm tracking-wide text-slate-900 placeholder-slate-400 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                                 <button type="button" onclick="togglePassword()" class="absolute right-3.5 top-3.5 text-sm text-slate-600 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
                                     <i id="eyeIcon" class="bi bi-eye"></i>
                                 </button>
@@ -95,7 +97,7 @@
                             </label>
                             <span class="text-xs text-slate-600 dark:text-slate-400">Lupa sandi? Hub. TU</span>
                         </div>
-                        <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-ink-900 py-3.5 text-sm font-semibold text-white transition hover:bg-ink-800">
+                        <button type="submit" class="bg-brand shadow-brand flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold transition active:scale-[0.98]">
                             <span>Masuk ke Portal</span>
                             <i class="bi bi-box-arrow-in-right"></i>
                         </button>

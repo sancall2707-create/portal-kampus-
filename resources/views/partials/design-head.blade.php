@@ -6,58 +6,75 @@
             extend: {
                 fontFamily: {
                     sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-                    display: ['"Fraunces"', 'Georgia', '"Times New Roman"', 'serif'],
+                    display: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
                     mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
                 },
                 borderRadius: {
-                    xl: '0.9rem',
-                    '2xl': '1.1rem',
-                    '3xl': '1.4rem',
+                    xl: '1rem',
+                    '2xl': '1.375rem',
+                    '3xl': '1.75rem',
                 },
                 boxShadow: {
-                    card: '0 1px 2px rgba(16,24,40,0.04)',
-                    'card-hover': '0 6px 18px -8px rgba(16,24,40,0.18)',
+                    card: '0 1px 2px rgba(15,27,51,0.04), 0 8px 24px -12px rgba(15,27,51,0.14)',
+                    'card-hover': '0 12px 28px -12px rgba(31,74,168,0.28)',
                 },
                 colors: {
+                    // 'gold' dipertahankan sebagai nama kelas lama; nilainya kini biru aksen
                     gold: {
-                        200: '#f2e4c4',
-                        300: '#e6c98a',
-                        400: '#d9b468',
-                        500: '#ba812c',
-                        600: '#9a6a22',
-                        700: '#7c551b',
+                        200: '#c9daf7',
+                        300: '#9dbbee',
+                        400: '#76a0e8',
+                        500: '#3b72cf',
+                        600: '#2f5fb3',
+                        700: '#1f4aa8',
                     },
                     ink: {
-                        700: '#27405f',
-                        800: '#1f3350',
-                        900: '#1b2e46',
-                        950: '#101823',
+                        700: '#1f4aa8',
+                        800: '#1a3b86',
+                        900: '#16316e',
+                        950: '#0b1530',
                     },
                     blue: {
-                        50: '#f4f6fa',
-                        100: '#e6ebf3',
-                        200: '#cbd6e6',
-                        300: '#a3b6d1',
-                        400: '#6e8cb4',
-                        500: '#456894',
-                        600: '#2f5078',
-                        700: '#27405f',
-                        800: '#1f3350',
-                        900: '#1b2e46',
-                        950: '#101823',
+                        50: '#f1f5fd',
+                        100: '#e4ecfa',
+                        200: '#c9daf7',
+                        300: '#9dbbee',
+                        400: '#6a97e6',
+                        500: '#3b72cf',
+                        600: '#2f5fb3',
+                        700: '#1f4aa8',
+                        800: '#1a3b86',
+                        900: '#16316e',
+                        950: '#0b1530',
+                    },
+                    purple: {
+                        50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 300: '#a5b4fc', 400: '#7f95f0',
+                        500: '#5b73d9', 600: '#3f58c4', 700: '#2f48a8', 800: '#263b87', 900: '#1e2f6b', 950: '#121c45',
+                    },
+                    rose: {
+                        50: '#fdeeee',
+                        100: '#fde8e8',
+                        200: '#fbcaca',
+                        300: '#f7a1a1',
+                        400: '#f26b6b',
+                        500: '#e5383b',
+                        600: '#dc2626',
+                        700: '#c81e1e',
+                        800: '#a21a1a',
+                        900: '#7f1d1d',
                     },
                     slate: {
-                        50: '#fcfaf6',
-                        100: '#f4f0e8',
-                        200: '#e6e0d4',
-                        300: '#d4ccbd',
-                        400: '#aba59a',
-                        500: '#6b7280',
-                        600: '#545c6b',
-                        700: '#39414f',
-                        800: '#232a36',
-                        900: '#161b22',
-                        950: '#0b0d10',
+                        50: '#edf1f7',
+                        100: '#e4e9f2',
+                        200: '#e1e7f0',
+                        300: '#c7d0de',
+                        400: '#93a3bf',
+                        500: '#6b7a94',
+                        600: '#5a6a85',
+                        700: '#3d4a62',
+                        800: '#1b2740',
+                        900: '#111b2f',
+                        950: '#080e1b',
                     },
                 },
             }
@@ -67,57 +84,82 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
+    :root { --grad-brand: linear-gradient(135deg, #16316e 0%, #1f4aa8 55%, #3b72cf 100%); }
+    html { -webkit-text-size-adjust: 100%; }
     body {
         font-family: 'Plus Jakarta Sans', sans-serif;
         -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: transparent;
     }
 
-    code, .font-mono { font-family: 'JetBrains Mono', monospace; }
+    code, pre, kbd { font-family: 'JetBrains Mono', monospace; }
+    .font-mono { font-family: 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: 0; }
 
     .font-display {
-        font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
-        font-optical-sizing: auto;
-        font-weight: 600;
-        letter-spacing: -0.015em;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 700;
+        letter-spacing: -0.02em;
     }
 
-    /* Label kategori navigasi: kapital kecil dengan jarak huruf lebar */
+    /* Gradasi merek: navy ke biru kerajaan, tanpa neon */
+    .bg-brand { background-image: var(--grad-brand); color: #fff; }
+    .shadow-brand { box-shadow: 0 18px 36px -18px rgba(22,49,110,0.55); }
+
+    /* Label kategori */
     .label-caps {
         text-transform: uppercase;
-        letter-spacing: 0.2em;
-        font-size: 10px;
-        font-weight: 600;
-        color: #545c6b;
+        letter-spacing: 0.12em;
+        font-size: 10.5px;
+        font-weight: 700;
+        color: #5a6a85;
     }
-    .dark .label-caps { color: #9ca3af; }
+    .dark .label-caps { color: #93a3bf; }
+    aside .label-caps, #navDrawer .label-caps { color: #93a3bf; }
 
-    /* Sidebar & drawer selalu berlatar navy gelap, apa pun temanya */
-    aside .label-caps,
-    #navDrawer .label-caps { color: #9ca3af; }
-
-    /* Kartu konten standar: border halus dengan bayangan sangat tipis */
+    /* Kartu konten */
     .portal-card {
-        border-radius: 0.9rem;
-        border: 1px solid #e6e0d4;
+        border-radius: 1.375rem;
+        border: 1px solid #e1e7f0;
         background-color: #ffffff;
-        box-shadow: 0 1px 2px rgba(16,24,40,0.04);
+        box-shadow: 0 1px 2px rgba(15,27,51,0.04), 0 8px 24px -12px rgba(15,27,51,0.14);
     }
     .dark .portal-card {
-        border-color: rgba(255,255,255,0.14);
-        background-color: #1e2128;
-        box-shadow: none;
+        border-color: rgba(255,255,255,0.07);
+        background-color: #111b2f;
+        box-shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 10px 28px -14px rgba(0,0,0,0.6);
     }
 
-    /* Garis pemisah daftar feed (pengumuman & agenda) */
-    .feed-divide > * + * { border-top: 1px solid rgba(230,224,212,0.75); }
-    .dark .feed-divide > * + * { border-top-color: rgba(35,42,54,0.9); }
+    .feed-divide > * + * { border-top: 1px solid #e1e7f0; }
+    .dark .feed-divide > * + * { border-top-color: rgba(255,255,255,0.07); }
+
+    /* Input seragam, area sentuh nyaman */
+    input[type=text], input[type=email], input[type=password], input[type=date], input[type=time],
+    input[type=datetime-local], input[type=number], input[type=search], select, textarea {
+        border-radius: 0.875rem;
+    }
+
+    button.rounded-xl, a.rounded-xl, .rounded-xl.border { border-radius: 999px; }
+    input.rounded-xl, select.rounded-xl, textarea.rounded-xl { border-radius: 0.875rem; }
+
+    /* Area sentuh minimum 44px untuk tombol & tautan utama di layar kecil */
+    @media (max-width: 1023px) {
+        button, [role=button], .touch-44 { min-height: 40px; }
+    }
+
+    /* Animasi masuk halaman: blur-in halus */
+    @keyframes pageIn { from { opacity: 0; filter: blur(6px); transform: translateY(6px); } to { opacity: 1; filter: blur(0); transform: none; } }
+    main { animation: pageIn .4s cubic-bezier(.2,.7,.2,1); }
+    @media (prefers-reduced-motion: reduce) { main { animation: none; } * { transition: none !important; } }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .portal-scroll::-webkit-scrollbar { width: 8px; }
     .portal-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); border-radius: 99px; }
+
+    /* Aman area (notch / home indicator) */
+    .safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
 </style>
 <script>
     if (localStorage.theme === 'light' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches)) {

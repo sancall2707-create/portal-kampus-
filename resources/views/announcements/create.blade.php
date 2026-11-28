@@ -3,20 +3,20 @@
 @section('title', 'Buat Siaran Baru — SIAP PL Deltamas')
 
 @section('content')
-<div class="w-full max-w-2xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-6">
+<div class="w-full max-w-2xl px-4 pt-5 pb-8 sm:px-6 sm:pt-8 lg:px-8 space-y-5">
 
-    <div class="space-y-1">
-        <a href="{{ route('announcements.index') }}" class="text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1 transition mb-2">
+    <div class="space-y-1.5">
+        <a href="{{ route('announcements.index') }}" class="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-600 transition dark:border-white/10 dark:bg-slate-800 dark:text-slate-300 mb-3">
             <i class="bi bi-arrow-left"></i>
             <span>Batal & Kembali ke Papan Siaran</span>
         </a>
-        <h1 class="font-display text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight">Kirim Pengumuman Baru</h1>
-        <p class="text-xs text-slate-600 dark:text-slate-300">Siarkan arahan, agenda darurat, atau reminder resmi satu arah ke target pegawai.</p>
+        <h1 class="font-display text-2xl sm:text-3xl text-slate-900 dark:text-white leading-tight">Kirim Pengumuman Baru</h1>
+        <p class="text-[13px] leading-relaxed text-slate-600 dark:text-slate-300 max-w-xl">Siarkan arahan, agenda darurat, atau reminder resmi satu arah ke target pegawai.</p>
     </div>
 
     <!-- Alert Validation Errors -->
     @if ($errors->any())
-        <div class="p-4 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs space-y-1">
+        <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs space-y-1">
             <div class="font-bold flex items-center gap-1.5">
                 <i class="bi bi-exclamation-triangle-fill text-rose-600 dark:text-rose-400"></i>
                 <span>Pengiriman Gagal</span>
@@ -28,7 +28,7 @@
     @endif
 
     <!-- Form Card -->
-    <form action="{{ route('announcements.store') }}" method="POST" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 space-y-5 shadow-sm dark:shadow-2xl transition-colors">
+    <form action="{{ route('announcements.store') }}" method="POST" class="bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-white/10 rounded-2xl p-4 sm:p-6 space-y-5 shadow-card">
         @csrf
 
         <!-- Scope Target -->
@@ -38,7 +38,7 @@
             </label>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 @if($canCreateCampus)
-                    <label class="relative flex items-center p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 cursor-pointer hover:border-blue-500 transition select-none">
+                    <label class="relative flex items-center min-h-[3.25rem] p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 cursor-pointer hover:border-blue-500 transition select-none">
                         <input type="radio" name="scope" value="campus" {{ old('scope', 'campus') === 'campus' ? 'checked' : '' }} onchange="toggleUnitSelect(this.value)" class="h-4 w-4 text-blue-600 bg-white dark:bg-slate-950 border-slate-300 dark:border-slate-700 focus:ring-blue-500">
                         <div class="ml-3">
                             <div class="text-xs font-bold text-slate-900 dark:text-white">Seluruh Kampus</div>
@@ -48,7 +48,7 @@
                 @endif
 
                 @if($canCreateUnit)
-                    <label class="relative flex items-center p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 cursor-pointer hover:border-blue-500 transition select-none">
+                    <label class="relative flex items-center min-h-[3.25rem] p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 cursor-pointer hover:border-blue-500 transition select-none">
                         <input type="radio" name="scope" value="unit" {{ (old('scope') === 'unit' || !$canCreateCampus) ? 'checked' : '' }} onchange="toggleUnitSelect(this.value)" class="h-4 w-4 text-blue-600 bg-white dark:bg-slate-950 border-slate-300 dark:border-slate-700 focus:ring-blue-500">
                         <div class="ml-3">
                             <div class="text-xs font-bold text-slate-900 dark:text-white">Unit Sekolah Tertentu</div>
@@ -64,7 +64,7 @@
             <label for="unit_id" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
                 Pilih Unit Sasaran
             </label>
-            <select name="unit_id" id="unit_id" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select name="unit_id" id="unit_id" class="w-full h-11 px-4 bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                 <option value="">-- Pilih Unit Sekolah --</option>
                 @foreach($availableUnits as $u)
                     <option value="{{ $u->id }}" {{ old('unit_id') == $u->id ? 'selected' : '' }}>
@@ -80,7 +80,7 @@
                 <label for="category" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
                     Kategori Pesan
                 </label>
-                <select name="category" id="category" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <select name="category" id="category" class="w-full h-11 px-4 bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                     <option value="new" {{ old('category') === 'new' ? 'selected' : '' }}>Pesan Baru</option>
                     <option value="reminder" {{ old('category') === 'reminder' ? 'selected' : '' }}>Reminder (Pengingat)</option>
                 </select>
@@ -90,7 +90,7 @@
                 <label for="display_days" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
                     Durasi Penayangan
                 </label>
-                <select name="display_days" id="display_days" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <select name="display_days" id="display_days" class="w-full h-11 px-4 bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                     <option value="1" {{ old('display_days') == '1' ? 'selected' : '' }}>1 Hari (24 Jam)</option>
                     <option value="3" {{ old('display_days') == '3' ? 'selected' : '' }}>3 Hari</option>
                     <option value="7" {{ old('display_days', '7') == '7' ? 'selected' : '' }}>7 Hari (1 Pekan)</option>
@@ -126,20 +126,20 @@
         </div>
 
         <!-- Urgent Checkbox -->
-        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 flex items-center justify-between gap-3">
             <div>
                 <div class="text-xs font-bold text-slate-900 dark:text-white">Tandai Sebagai Pesan PENTING (Urgent)</div>
                 <div class="text-[11px] text-slate-600 dark:text-slate-300">Pesan akan diberi sorotan visual merah dan diprioritaskan di daftar teratas.</div>
             </div>
-            <label class="relative inline-flex items-center cursor-pointer">
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
                 <input type="checkbox" name="is_urgent" value="1" {{ old('is_urgent') ? 'checked' : '' }} class="sr-only peer">
                 <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-rose-600"></div>
             </label>
         </div>
 
         <!-- Submit Button -->
-        <div class="pt-3">
-            <button type="submit" class="w-full py-4 px-6 rounded-2xl bg-blue-600 hover:bg-blue-500 font-bold text-sm text-white shadow-xl shadow-blue-600/30 transition flex items-center justify-center space-x-2">
+        <div class="pt-2">
+            <button type="submit" class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand text-sm font-bold shadow-brand transition active:scale-[.98]">
                 <i class="bi bi-send-fill"></i>
                 <span>Kirim & Siarkan Pengumuman</span>
             </button>

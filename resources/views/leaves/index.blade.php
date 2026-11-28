@@ -3,189 +3,224 @@
 @section('title', 'Perizinan Pegawai — SIAP PL Deltamas')
 
 @section('content')
-<div class="w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-7">
+@php
+    // Peta status → label singkat, ikon, dan kelas lencana (dipakai kartu ponsel & tabel desktop)
+    $statusMap = [
+        'approved' => ['label' => 'Diizinkan', 'icon' => 'bi-check2-circle', 'class' => 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300'],
+        'pending_unit' => ['label' => 'Menunggu Kepsek', 'icon' => 'bi-hourglass-split', 'class' => 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300'],
+        'pending_coordinator' => ['label' => 'Menunggu Koordinator', 'icon' => 'bi-hourglass-split', 'class' => 'border-purple-200 bg-purple-50 text-purple-700 dark:border-purple-500/30 dark:bg-purple-500/15 dark:text-purple-300'],
+        'rejected' => ['label' => 'Ditolak', 'icon' => 'bi-x-circle', 'class' => 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300'],
+    ];
+    $tabs = [
+        'all' => ['label' => 'Semua', 'on' => 'bg-brand border-transparent text-white shadow-brand'],
+        'pending_unit' => ['label' => 'Menunggu Kepsek', 'on' => 'bg-amber-600 border-transparent text-white'],
+        'pending_coordinator' => ['label' => 'Menunggu Koordinator', 'on' => 'bg-purple-600 border-transparent text-white'],
+        'approved' => ['label' => 'Disetujui', 'on' => 'bg-emerald-600 border-transparent text-white'],
+        'rejected' => ['label' => 'Ditolak', 'on' => 'bg-rose-600 border-transparent text-white'],
+    ];
+@endphp
+<div class="w-full px-4 pt-5 pb-8 sm:px-6 sm:pt-8 lg:px-8 space-y-5">
 
-    <!-- Header Section -->
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-            <h2 class="font-display text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-                <span>Perizinan & Ketidakhadiran Pegawai</span>
-                <span class="text-xs font-mono font-normal px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30">
-                    {{ $leaveRequests->count() }} Pengajuan
-                </span>
-            </h2>
-            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">
-                Alur pengajuan izin, sakit, cuti mandiri, penunjukan guru inval, dan persetujuan berjenjang.
+    <!-- Header -->
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div class="space-y-1.5 min-w-0">
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
+                <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>
+                {{ $leaveRequests->count() }} Pengajuan
+            </span>
+            <h2 class="font-display text-2xl sm:text-3xl text-slate-900 dark:text-white leading-tight">Perizinan & Ketidakhadiran</h2>
+            <p class="text-[13px] leading-relaxed text-slate-600 dark:text-slate-300 max-w-xl">
+                Pengajuan izin, sakit, cuti, penunjukan guru inval, dan persetujuan berjenjang.
             </p>
         </div>
 
-        <div class="flex items-center space-x-3">
-            @if($user->can('leave.request'))
-                <a href="{{ route('leaves.create') }}" class="py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg shadow-blue-600/30 transition flex items-center gap-2">
-                    <i class="bi bi-file-earmark-plus-fill"></i>
-                    <span>Ajukan Izin / Sakit</span>
-                </a>
-            @endif
-        </div>
+        @if($user->can('leave.request'))
+            <a href="{{ route('leaves.create') }}" class="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-brand px-5 text-sm font-bold shadow-brand transition active:scale-[.98]">
+                <i class="bi bi-file-earmark-plus-fill"></i>
+                <span>Ajukan Izin / Sakit</span>
+            </a>
+        @endif
     </div>
 
     <!-- Success Alert -->
     @if(session('success'))
-        <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs flex items-center gap-2">
+        <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs flex items-center gap-2">
             <i class="bi bi-check-circle-fill text-emerald-600 dark:text-emerald-400"></i>
             <span>{{ session('success') }}</span>
         </div>
     @endif
 
-    <!-- Monitor Ketidakhadiran Real-Time Hari Ini (LV-07) -->
-    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-5 space-y-3 shadow-sm dark:shadow-xl transition-colors">
-        <div class="flex items-center justify-between">
-            <h3 class="text-xs uppercase font-bold tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-                <i class="bi bi-person-x-fill text-rose-500 text-sm"></i>
-                <span>Ketidakhadiran Resmi Hari Ini ({{ now()->translatedFormat('d F Y') }})</span>
-            </h3>
-            <span class="text-[11px] font-mono font-bold text-slate-700 dark:text-slate-300">{{ $absentToday->count() }} Pegawai Tidak Hadir</span>
+    <!-- Ketidakhadiran hari ini (LV-07) -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-card dark:border-white/10 dark:bg-slate-800/60 sm:p-5">
+        <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+                <h3 class="flex items-center gap-1.5 text-[13px] font-bold text-slate-900 dark:text-white">
+                    <i class="bi bi-person-x-fill text-rose-500"></i>
+                    <span>Tidak Hadir Hari Ini</span>
+                </h3>
+                <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{{ now()->translatedFormat('d F Y') }}</p>
+            </div>
+            <span class="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-700 dark:border-white/10 dark:bg-slate-900 dark:text-slate-200">
+                {{ $absentToday->count() }} pegawai
+            </span>
         </div>
 
         @if($absentToday->isNotEmpty())
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach($absentToday as $ab)
-                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-slate-900 dark:text-white">{{ $ab->name }}</span>
-                            <span class="px-2 py-0.2 rounded text-[10px] uppercase font-bold bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30">
-                                {{ $ab->leave_name }} ({{ $ab->unit_code }})
+                    <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-slate-900/70">
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="min-w-0 truncate text-[13px] font-bold text-slate-900 dark:text-white">{{ $ab->name }}</span>
+                            <span class="shrink-0 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-bold uppercase text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300">
+                                {{ $ab->leave_name }} · {{ $ab->unit_code }}
                             </span>
                         </div>
-                        <p class="text-[11px] text-slate-600 dark:text-slate-300 truncate">Alasan: {{ $ab->reason }}</p>
+                        <p class="mt-1 truncate text-[11px] text-slate-600 dark:text-slate-300">Alasan: {{ $ab->reason }}</p>
                     </div>
                 @endforeach
             </div>
         @else
-            <div class="text-xs text-slate-600 dark:text-slate-300 italic">
-                Seluruh pegawai dijadwalkan hadir normal hari ini (tidak ada izin yang aktif pada tanggal ini).
-            </div>
+            <p class="mt-3 text-xs italic leading-relaxed text-slate-600 dark:text-slate-300">
+                Seluruh pegawai dijadwalkan hadir normal hari ini.
+            </p>
         @endif
+    </section>
+
+    <!-- Filter: satu baris, geser horizontal (LV-06) -->
+    <div class="-mx-4 sm:mx-0 overflow-x-auto no-scrollbar">
+        <div class="flex w-max items-center gap-2 px-4 sm:px-0 text-xs">
+            @foreach($tabs as $key => $tab)
+                <a href="{{ route('leaves.index', ['status' => $key]) }}"
+                   class="inline-flex h-9 items-center whitespace-nowrap rounded-full border px-4 font-semibold transition {{ $statusFilter === $key ? $tab['on'] : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300' }}">
+                    {{ $tab['label'] }}
+                </a>
+            @endforeach
+        </div>
     </div>
 
-    <!-- Filter Pills (LV-06) -->
-    <div class="flex flex-wrap items-center gap-2 text-xs">
-        <a href="{{ route('leaves.index', ['status' => 'all']) }}" 
-           class="px-3.5 py-1.5 rounded-lg border font-semibold transition shrink-0 {{ $statusFilter === 'all' ? 'bg-blue-600 border-blue-500 text-white shadow' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' }}">
-            Semua Pengajuan
-        </a>
-        <a href="{{ route('leaves.index', ['status' => 'pending_unit']) }}" 
-           class="px-3.5 py-1.5 rounded-lg border font-semibold transition shrink-0 {{ $statusFilter === 'pending_unit' ? 'bg-amber-600 border-amber-500 text-white shadow' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' }}">
-            Menunggu Kepala Sekolah
-        </a>
-        <a href="{{ route('leaves.index', ['status' => 'pending_coordinator']) }}" 
-           class="px-3.5 py-1.5 rounded-lg border font-semibold transition shrink-0 {{ $statusFilter === 'pending_coordinator' ? 'bg-purple-600 border-purple-500 text-white shadow' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' }}">
-            Menunggu Koordinator
-        </a>
-        <a href="{{ route('leaves.index', ['status' => 'approved']) }}" 
-           class="px-3.5 py-1.5 rounded-lg border font-semibold transition shrink-0 {{ $statusFilter === 'approved' ? 'bg-emerald-600 border-emerald-500 text-white shadow' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' }}">
-            Disetujui Resmi
-        </a>
-        <a href="{{ route('leaves.index', ['status' => 'rejected']) }}" 
-           class="px-3.5 py-1.5 rounded-lg border font-semibold transition shrink-0 {{ $statusFilter === 'rejected' ? 'bg-rose-600 border-rose-500 text-white shadow' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' }}">
-            Ditolak
-        </a>
-    </div>
+    <!-- Daftar pengajuan (LV-06) -->
+    @if($leaveRequests->isEmpty())
+        <div class="rounded-2xl border border-dashed border-slate-300 bg-white/40 p-10 text-center text-slate-600 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400">
+            <i class="bi bi-inbox text-3xl"></i>
+            <div class="mt-2 text-xs font-semibold">Tidak ada data perizinan pada kategori ini.</div>
+        </div>
+    @else
+        <!-- Kartu (ponsel & tablet kecil) -->
+        <div class="space-y-3.5 md:hidden">
+            @foreach($leaveRequests as $lr)
+                @php
+                    $sub = $substitutes[$lr->id] ?? null;
+                    $st = $statusMap[$lr->status] ?? null;
+                @endphp
+                <a href="{{ route('leaves.show', $lr->id) }}" class="block rounded-2xl border border-slate-200 bg-white p-4 shadow-card transition active:scale-[.99] dark:border-white/10 dark:bg-slate-800/60">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        @if($st)
+                            <span class="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide {{ $st['class'] }}">
+                                <i class="bi {{ $st['icon'] }}"></i> {{ $st['label'] }}
+                            </span>
+                        @else
+                            <span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-bold uppercase text-slate-600 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300">{{ $lr->status }}</span>
+                        @endif
+                        <span class="ml-auto text-[11px] text-slate-500 dark:text-slate-400">{{ $lr->total_days }} hari kerja</span>
+                    </div>
 
-    <!-- Table of Leave Requests (LV-06) -->
-    <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 shadow-sm dark:shadow-xl backdrop-blur transition-colors">
-        <table class="w-full text-left text-xs border-collapse">
-            <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 uppercase tracking-wider text-[11px] border-b border-slate-200 dark:border-slate-700 font-semibold">
-                <tr>
-                    <th class="py-3 px-4">No</th>
-                    <th class="py-3 px-4">Pegawai Pemohon</th>
-                    <th class="py-3 px-4">Jenis Izin</th>
-                    <th class="py-3 px-4">Rentang Waktu</th>
-                    <th class="py-3 px-4">Guru Inval (Pengganti)</th>
-                    <th class="py-3 px-4">Status Persetujuan</th>
-                    <th class="py-3 px-4 text-right">Aksi</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
-                @forelse($leaveRequests as $idx => $lr)
-                    @php
-                        $sub = $substitutes[$lr->id] ?? null;
-                    @endphp
-                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
-                        <td class="py-3 px-4 font-mono text-slate-600 dark:text-slate-400">{{ $idx + 1 }}</td>
-                        <td class="py-3 px-4">
-                            <div class="font-bold text-slate-900 dark:text-white">{{ $lr->applicant_name }}</div>
-                            <div class="text-[11px] text-slate-600 dark:text-slate-300 font-mono">{{ $lr->applicant_nip ?? '-' }} · Unit {{ $lr->unit_code }}</div>
-                        </td>
-                        <td class="py-3 px-4">
-                            <span class="font-semibold text-slate-800 dark:text-slate-200">{{ $lr->leave_type_name }}</span>
-                            <div class="text-[10px] text-slate-600 dark:text-slate-400 font-mono">{{ $lr->total_days }} Hari Kerja</div>
-                        </td>
-                        <td class="py-3 px-4 font-mono">
-                            <div class="text-slate-900 dark:text-white font-semibold">{{ \Carbon\Carbon::parse($lr->start_date)->translatedFormat('d M Y') }}</div>
-                            <div class="text-[11px] text-slate-600 dark:text-slate-400">s.d. {{ \Carbon\Carbon::parse($lr->end_date)->translatedFormat('d M Y') }}</div>
-                        </td>
-                        <td class="py-3 px-4">
-                            @if($sub)
-                                <div class="font-medium text-slate-900 dark:text-white">{{ $sub->substitute_name }}</div>
-                                @if($sub->status === 'acknowledged')
-                                    <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono flex items-center gap-1">
-                                        <i class="bi bi-check-circle-fill"></i>
-                                        <span>Dikonfirmasi</span>
+                    <h3 class="mt-2.5 text-[15px] font-bold leading-snug text-slate-900 dark:text-white">{{ $lr->leave_type_name }}</h3>
+                    <p class="mt-0.5 text-[12px] text-slate-600 dark:text-slate-300">
+                        {{ \Carbon\Carbon::parse($lr->start_date)->translatedFormat('d M Y') }} – {{ \Carbon\Carbon::parse($lr->end_date)->translatedFormat('d M Y') }}
+                    </p>
+
+                    <div class="mt-3 flex items-center gap-3 border-t border-slate-100 pt-3 dark:border-white/5">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold">{{ strtoupper(substr($lr->applicant_name, 0, 1)) }}</span>
+                        <div class="min-w-0 flex-1 leading-tight">
+                            <div class="truncate text-[13px] font-bold text-slate-800 dark:text-slate-100">{{ $lr->applicant_name }}</div>
+                            <div class="truncate text-[11px] text-slate-500 dark:text-slate-400">{{ $lr->applicant_nip ?? '-' }} · Unit {{ $lr->unit_code }}</div>
+                        </div>
+                        <i class="bi bi-chevron-right shrink-0 text-slate-400"></i>
+                    </div>
+
+                    <div class="mt-2.5 text-[11px] text-slate-500 dark:text-slate-400">
+                        @if($sub)
+                            <span class="font-semibold text-slate-700 dark:text-slate-200">Inval: {{ $sub->substitute_name }}</span>
+                            @if($sub->status === 'acknowledged')
+                                <span class="text-emerald-600 dark:text-emerald-400">· <i class="bi bi-check-circle-fill"></i> Dikonfirmasi</span>
+                            @else
+                                <span class="text-amber-600 dark:text-amber-400">· <i class="bi bi-clock"></i> Menunggu konfirmasi</span>
+                            @endif
+                        @else
+                            <span class="italic">Tanpa guru inval</span>
+                        @endif
+                    </div>
+                </a>
+            @endforeach
+        </div>
+
+        <!-- Tabel (desktop / tablet) -->
+        <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-card dark:border-white/10 dark:bg-slate-800/60">
+            <table class="w-full border-collapse text-left text-xs">
+                <thead class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:border-white/10 dark:bg-slate-800/80 dark:text-slate-300">
+                    <tr>
+                        <th class="py-3 px-4">No</th>
+                        <th class="py-3 px-4">Pegawai Pemohon</th>
+                        <th class="py-3 px-4">Jenis Izin</th>
+                        <th class="py-3 px-4">Rentang Waktu</th>
+                        <th class="py-3 px-4">Guru Inval</th>
+                        <th class="py-3 px-4">Status</th>
+                        <th class="py-3 px-4 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700 dark:divide-white/5 dark:text-slate-300">
+                    @foreach($leaveRequests as $idx => $lr)
+                        @php
+                            $sub = $substitutes[$lr->id] ?? null;
+                            $st = $statusMap[$lr->status] ?? null;
+                        @endphp
+                        <tr class="transition hover:bg-slate-50 dark:hover:bg-slate-800/60">
+                            <td class="py-3 px-4 text-slate-500 dark:text-slate-400">{{ $idx + 1 }}</td>
+                            <td class="py-3 px-4">
+                                <div class="font-bold text-slate-900 dark:text-white">{{ $lr->applicant_name }}</div>
+                                <div class="text-[11px] text-slate-600 dark:text-slate-300">{{ $lr->applicant_nip ?? '-' }} · Unit {{ $lr->unit_code }}</div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <span class="font-semibold text-slate-800 dark:text-slate-200">{{ $lr->leave_type_name }}</span>
+                                <div class="text-[10px] text-slate-500 dark:text-slate-400">{{ $lr->total_days }} hari kerja</div>
+                            </td>
+                            <td class="py-3 px-4 whitespace-nowrap">
+                                <div class="font-semibold text-slate-900 dark:text-white">{{ \Carbon\Carbon::parse($lr->start_date)->translatedFormat('d M Y') }}</div>
+                                <div class="text-[11px] text-slate-600 dark:text-slate-400">s.d. {{ \Carbon\Carbon::parse($lr->end_date)->translatedFormat('d M Y') }}</div>
+                            </td>
+                            <td class="py-3 px-4">
+                                @if($sub)
+                                    <div class="font-medium text-slate-900 dark:text-white">{{ $sub->substitute_name }}</div>
+                                    @if($sub->status === 'acknowledged')
+                                        <span class="flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400"><i class="bi bi-check-circle-fill"></i> Dikonfirmasi</span>
+                                    @else
+                                        <span class="flex items-center gap-1 text-[10px] text-amber-600 dark:text-amber-400"><i class="bi bi-clock"></i> Menunggu Konfirmasi</span>
+                                    @endif
+                                @else
+                                    <span class="text-[11px] italic text-slate-500 dark:text-slate-400">Tanpa inval</span>
+                                @endif
+                            </td>
+                            <td class="py-3 px-4 whitespace-nowrap">
+                                @if($st)
+                                    <span class="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide {{ $st['class'] }}">
+                                        <i class="bi {{ $st['icon'] }}"></i> {{ $st['label'] }}
                                     </span>
                                 @else
-                                    <span class="text-[10px] text-amber-600 dark:text-amber-400 font-mono flex items-center gap-1">
-                                        <i class="bi bi-clock"></i>
-                                        <span>Menunggu Konfirmasi</span>
-                                    </span>
+                                    <span class="text-[10px] font-bold uppercase text-slate-600 dark:text-slate-400">{{ $lr->status }}</span>
                                 @endif
-                            @else
-                                <span class="text-slate-600 dark:text-slate-400 italic text-[11px]">- Tanpa Inval -</span>
-                            @endif
-                        </td>
-                        <td class="py-3 px-4">
-                            @if($lr->status === 'approved')
-                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] uppercase font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
-                                    <i class="bi bi-check2-circle"></i>
-                                    <span>Diizinkan</span>
-                                </span>
-                            @elseif($lr->status === 'pending_unit')
-                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] uppercase font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">
-                                    <i class="bi bi-hourglass-split"></i>
-                                    <span>Menunggu Kepsek</span>
-                                </span>
-                            @elseif($lr->status === 'pending_coordinator')
-                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] uppercase font-bold bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-500/30">
-                                    <i class="bi bi-hourglass-split"></i>
-                                    <span>Menunggu Koordinator</span>
-                                </span>
-                            @elseif($lr->status === 'rejected')
-                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] uppercase font-bold bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30">
-                                    <i class="bi bi-x-circle"></i>
-                                    <span>Ditolak</span>
-                                </span>
-                            @else
-                                <span class="text-[10px] uppercase font-bold text-slate-600 dark:text-slate-400 font-mono">{{ $lr->status }}</span>
-                            @endif
-                        </td>
-                        <td class="py-3 px-4 text-right">
-                            <a href="{{ route('leaves.show', $lr->id) }}" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-300 dark:border-slate-700 font-semibold text-[11px] transition inline-flex items-center gap-1">
-                                <span>Detail</span>
-                                <i class="bi bi-arrow-right"></i>
-                            </a>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="7" class="py-12 text-center text-slate-600 dark:text-slate-400">
-                            <i class="bi bi-inbox text-3xl"></i>
-                            <div class="mt-2 text-xs font-semibold">Tidak ada data perizinan pada kategori ini.</div>
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+                            </td>
+                            <td class="py-3 px-4 text-right">
+                                <a href="{{ route('leaves.show', $lr->id) }}" class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-white/10 dark:bg-slate-800 dark:text-slate-200">
+                                    <span>Detail</span>
+                                    <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
 
 </div>
 @endsection

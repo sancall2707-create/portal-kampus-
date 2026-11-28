@@ -9,7 +9,7 @@
     $hour = (int) now()->format('H');
     $greeting = $hour < 11 ? 'Selamat pagi' : ($hour < 15 ? 'Selamat siang' : ($hour < 18 ? 'Selamat sore' : 'Selamat malam'));
 @endphp
-<div class="mx-auto w-full max-w-6xl space-y-6 px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
+<div class="mx-auto w-full max-w-6xl space-y-5 px-4 pt-5 pb-8 sm:px-6 lg:px-8 lg:pt-8">
 
     {{-- Sapaan + kartu perhatian --}}
     <section class="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
@@ -81,7 +81,7 @@
                 ['route' => 'greeting.show', 'icon' => 'bi-chat-quote', 'title' => 'Sapaan'],
             ];
         @endphp
-        <div class="grid grid-cols-4 gap-x-2 gap-y-4 sm:grid-cols-8">
+        <div class="grid grid-cols-4 gap-x-2 gap-y-3.5 sm:grid-cols-8">
             @foreach($shortcuts as $item)
                 <a href="{{ route($item['route']) }}" class="group flex flex-col items-center gap-2 text-center text-[11.5px] font-semibold text-slate-800 transition active:scale-95 dark:text-slate-200">
                     <span class="portal-card grid h-14 w-14 place-items-center text-[1.35rem] text-blue-700 transition group-hover:shadow-card-hover dark:text-blue-300">
@@ -99,9 +99,9 @@
 
     {{-- Agenda terdekat: geser horizontal di ponsel --}}
     <section>
-        <div class="mb-3 flex items-center justify-between">
+        <div class="mb-1 flex items-center justify-between">
             <h2 class="font-display text-base text-slate-900 dark:text-white">Agenda terdekat</h2>
-            <a href="{{ route('agendas.index') }}" class="text-xs font-semibold text-blue-700 dark:text-blue-300">Semua</a>
+            <a href="{{ route('agendas.index') }}" class="inline-flex h-9 items-center px-2 text-xs font-semibold text-blue-700 dark:text-blue-300">Semua</a>
         </div>
         @if($upcomingAgendas->isEmpty())
             <div class="portal-card px-5 py-10 text-center">
@@ -130,9 +130,9 @@
 
     {{-- Pengumuman terbaru --}}
     <section>
-        <div class="mb-3 flex items-center justify-between">
+        <div class="mb-1 flex items-center justify-between">
             <h2 class="font-display text-base text-slate-900 dark:text-white">Pengumuman terbaru</h2>
-            <a href="{{ route('announcements.index') }}" class="text-xs font-semibold text-blue-700 dark:text-blue-300">Semua</a>
+            <a href="{{ route('announcements.index') }}" class="inline-flex h-9 items-center px-2 text-xs font-semibold text-blue-700 dark:text-blue-300">Semua</a>
         </div>
         <ul class="portal-card feed-divide overflow-hidden">
             @forelse($latestAnnouncements as $ann)
@@ -169,7 +169,7 @@
     </section>
 
     {{-- Notifikasi smartphone --}}
-    <section class="portal-card flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+    <section class="portal-card flex flex-col gap-3.5 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div class="flex items-start gap-3">
             <span class="bg-brand grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-lg"><i class="bi bi-bell"></i></span>
             <div>
@@ -177,7 +177,7 @@
                 <p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Siaran kampus, persetujuan izin, dan alarm darurat langsung masuk ke layar HP.</p>
             </div>
         </div>
-        <div class="flex shrink-0 items-center gap-2">
+        <div class="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:items-center">
             <button type="button" onclick="openNotificationModal()" class="bg-brand inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-2xl px-4 text-xs font-bold transition active:scale-95 sm:flex-none">
                 <i class="bi bi-bell"></i><span>Atur</span>
             </button>
@@ -193,7 +193,7 @@
             <span>Detail akun &amp; hak akses</span>
             <i class="bi bi-chevron-down text-xs transition group-open:rotate-180"></i>
         </summary>
-    <section class="mt-4 grid gap-4 lg:grid-cols-3">
+    <section class="mt-3.5 grid gap-3.5 lg:grid-cols-3">
         <article class="portal-card p-5">
             <h3 class="label-caps">Informasi Akun Pegawai</h3>
             <dl class="mt-4 space-y-3 text-sm">

@@ -8,12 +8,15 @@
     ];
 @endphp
 
-<nav class="no-scrollbar -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 text-xs">
-    @foreach($adminTabs as $key => $tab)
-        <a href="{{ route($tab['route']) }}"
-           class="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 font-bold transition {{ $active === $key ? 'bg-ink-900 text-white shadow' : 'bg-white text-slate-700 hover:text-slate-900 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white' }}">
-            <i class="bi {{ $tab['icon'] }}"></i>
-            <span>{{ $tab['label'] }}</span>
-        </a>
-    @endforeach
+{{-- Satu baris, geser horizontal; tepi ke tepi di layar kecil --}}
+<nav class="-mx-4 overflow-x-auto no-scrollbar sm:mx-0" aria-label="Navigasi panel koordinator">
+    <div class="flex w-max items-center gap-2 px-4 text-xs sm:px-0">
+        @foreach($adminTabs as $key => $tab)
+            <a href="{{ route($tab['route']) }}"
+               class="inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full border px-4 font-semibold transition {{ $active === $key ? 'border-transparent bg-brand text-white shadow-brand' : 'border-slate-200 bg-white text-slate-600 dark:border-white/10 dark:bg-slate-800 dark:text-slate-300' }}">
+                <i class="bi {{ $tab['icon'] }}"></i>
+                <span>{{ $tab['label'] }}</span>
+            </a>
+        @endforeach
+    </div>
 </nav>

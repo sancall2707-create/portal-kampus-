@@ -31,22 +31,22 @@
     @endphp
 
     <header class="border-b border-white/10 bg-ink-950 text-white">
-        <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-            <div class="flex items-center gap-3">
-                <span class="grid h-10 w-10 place-items-center rounded-full bg-white p-1 ring-2 ring-gold-500/70">
+        <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4 sm:h-16 sm:px-6">
+            <div class="flex min-w-0 items-center gap-2.5">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white p-1 ring-2 ring-gold-500/70">
                     <img src="{{ asset('images/logo-pangudi-luhur.png') }}" alt="Logo PL Deltamas" class="h-full w-full rounded-full object-contain" />
                 </span>
-                <span>
-                    <span class="block font-display text-base font-semibold leading-tight">SIAP PL Deltamas</span>
-                    <span class="block text-[11px] text-slate-600 dark:text-slate-400">Kampus Pangudi Luhur Deltamas</span>
+                <span class="min-w-0">
+                    <span class="block truncate font-display text-base font-semibold leading-tight">SIAP PL Deltamas</span>
+                    <span class="block truncate text-[11px] text-slate-300">Kampus Pangudi Luhur Deltamas</span>
                 </span>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex shrink-0 items-center gap-2">
                 <button type="button" onclick="toggleTheme()" class="grid h-10 w-10 place-items-center rounded-full border border-white/15 text-slate-200" title="Ganti Tema">
                     <i class="bi bi-sun-fill hidden text-amber-400 dark:inline"></i>
                     <i class="bi bi-moon-stars-fill inline dark:hidden"></i>
                 </button>
-                <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-ink-950">
+                <a href="{{ route('login') }}" class="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-bold text-ink-950">
                     <i class="bi bi-box-arrow-in-right"></i>
                     <span>Masuk</span>
                 </a>
@@ -54,24 +54,24 @@
         </div>
     </header>
 
-    <main class="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-8 sm:px-6">
-        <section class="grid items-end gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(16rem,0.7fr)]">
-            <div class="space-y-4">
-                <p class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-600 dark:text-gold-400">
+    <main class="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 pt-5 pb-8 sm:space-y-8 sm:px-6 sm:pt-8">
+        <section class="grid items-end gap-5 lg:gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(16rem,0.7fr)]">
+            <div class="space-y-3.5">
+                <p class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-blue-700 dark:text-blue-300">
                     <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                     Portal Pengujian SIAP PL Deltamas
                 </p>
-                <h1 class="font-display text-3xl leading-tight text-slate-900 dark:text-white sm:text-5xl">
+                <h1 class="font-display text-[1.7rem] leading-tight text-slate-900 dark:text-white sm:text-5xl">
                     Portal Internal Pegawai & Pengujian Sistem
                 </h1>
-                <p class="max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
+                <p class="max-w-2xl text-[13px] leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
                     Sistem koordinasi resmi satu arah, perizinan berjenjang, peminjaman aset kampus, penugasan operasional, dan buku tamu digital.
                 </p>
-                <div class="flex flex-wrap gap-2 text-[11px] font-mono">
-                    <span class="rounded-full border border-slate-200 bg-white px-3 py-1 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">Laravel 12.x</span>
-                    <span class="rounded-full border border-slate-200 bg-white px-3 py-1 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">MariaDB 10.11</span>
-                    <span class="rounded-full border border-slate-200 bg-white px-3 py-1 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">39 Tabel Aktif</span>
-                    <span class="rounded-full border border-slate-200 bg-white px-3 py-1 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">41 Hak Akses RBAC</span>
+                <div class="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 text-[11px] font-semibold sm:mx-0 sm:flex-wrap sm:px-0">
+                    <span class="shrink-0 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 py-1.5 text-slate-700 dark:border-white/10 dark:bg-slate-800 dark:text-slate-200">Laravel 12.x</span>
+                    <span class="shrink-0 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 py-1.5 text-slate-700 dark:border-white/10 dark:bg-slate-800 dark:text-slate-200">MariaDB 10.11</span>
+                    <span class="shrink-0 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 py-1.5 text-slate-700 dark:border-white/10 dark:bg-slate-800 dark:text-slate-200">39 Tabel Aktif</span>
+                    <span class="shrink-0 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 py-1.5 text-slate-700 dark:border-white/10 dark:bg-slate-800 dark:text-slate-200">41 Hak Akses RBAC</span>
                 </div>
             </div>
             <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
@@ -81,35 +81,35 @@
             </div>
         </section>
 
-        <section class="grid gap-3 sm:grid-cols-3">
-            <article class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <section class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-card dark:border-white/10 dark:bg-slate-800/60">
                 <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-600 dark:text-slate-300">Skema Basis Data</p>
-                <p class="font-display mt-2 text-3xl text-slate-900 dark:text-white">39 Tabel</p>
+                <p class="font-display mt-1.5 text-2xl text-slate-900 dark:text-white">39 Tabel</p>
                 <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">402 kolom & 77 relasi FK terdaftar aktif di MariaDB.</p>
             </article>
-            <article class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-card dark:border-white/10 dark:bg-slate-800/60">
                 <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-600 dark:text-slate-300">Akses Kontrol (RBAC)</p>
-                <p class="font-display mt-2 text-3xl text-slate-900 dark:text-white">6 Peran / 41 Izin</p>
+                <p class="font-display mt-1.5 text-2xl text-slate-900 dark:text-white">6 Peran / 41 Izin</p>
                 <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">Dilindungi penuh oleh Spatie Laravel Permission.</p>
             </article>
-            <article class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-card dark:border-white/10 dark:bg-slate-800/60">
                 <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-600 dark:text-slate-300">Unit Terpadu</p>
-                <p class="font-display mt-2 text-3xl text-slate-900 dark:text-white">4 Unit Kampus</p>
+                <p class="font-display mt-1.5 text-2xl text-slate-900 dark:text-white">4 Unit Kampus</p>
                 <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">PG-TK (satu unit), SD, SMP, dan SMA terhubung dalam satu portal.</p>
             </article>
         </section>
 
-        <section class="space-y-4">
-            <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <section class="space-y-3.5">
+            <div class="flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h2 class="font-display text-3xl text-slate-900 dark:text-white">Daftar Akun Pengujian Sistem</h2>
-                    <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Pilih salah satu peran untuk simulasi hak akses dan alur kerja di portal.</p>
+                    <h2 class="font-display text-xl sm:text-3xl text-slate-900 dark:text-white">Daftar Akun Pengujian</h2>
+                    <p class="mt-1 text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">Pilih salah satu peran untuk simulasi hak akses dan alur kerja di portal.</p>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 gap-3 sm:hidden">
                 @foreach($dummyUsers as $u)
-                    <article class="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                    <article class="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-card dark:border-white/10 dark:bg-slate-800/60">
                         <div class="flex items-center justify-between gap-2">
                             <span class="rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase {{ $u['badge'] }}">{{ $u['role'] }}</span>
                             <span class="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-bold text-blue-700 dark:border-slate-700 dark:bg-slate-950 dark:text-blue-300">{{ $u['nip'] }}</span>
@@ -123,7 +123,7 @@
                             <span class="font-semibold text-slate-900 dark:text-white">{{ $u['unit'] }}</span>
                         </div>
                         <p class="rounded-xl bg-slate-50 p-2.5 text-[11px] leading-relaxed text-slate-600 dark:bg-slate-950 dark:text-slate-300">{{ $u['desc'] }}</p>
-                        <a href="{{ route('login') }}" class="flex items-center justify-center gap-1.5 rounded-xl bg-ink-900 py-2 text-xs font-semibold text-white">
+                        <a href="{{ route('login') }}" class="bg-brand shadow-brand inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition active:scale-[.98]">
                             <span>Gunakan Akun Ini untuk Login</span>
                             <i class="bi bi-arrow-right"></i>
                         </a>

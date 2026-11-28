@@ -3,19 +3,19 @@
 @section('title', $message->subject . ' — SIAP PL Deltamas')
 
 @section('content')
-<div class="w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-6">
+<div class="w-full max-w-3xl px-4 pt-5 pb-8 sm:px-6 sm:pt-8 lg:px-8 space-y-5">
 
     <!-- Header Actions -->
-    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
-        <a href="{{ route('messages.index') }}" class="text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 transition">
+    <div class="flex items-center justify-between gap-3">
+        <a href="{{ route('messages.index') }}" class="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-600 transition dark:border-white/10 dark:bg-slate-800 dark:text-slate-300">
             <i class="bi bi-arrow-left"></i>
-            <span>Kembali ke Kotak Pesan</span>
+            <span>Kotak Pesan</span>
         </a>
 
         <form action="{{ route('messages.destroy', $message->id) }}" method="POST" onsubmit="return confirm('Hapus pesan ini dari riwayat Anda?');">
             @csrf
             @method('DELETE')
-            <button type="submit" class="text-xs text-rose-600 dark:text-rose-400 hover:text-rose-700 font-semibold transition flex items-center gap-1">
+            <button type="submit" class="inline-flex h-9 items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3.5 text-xs font-semibold text-rose-700 transition dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
                 <i class="bi bi-trash3"></i>
                 <span>Hapus Pesan</span>
             </button>
@@ -23,43 +23,43 @@
     </div>
 
     <!-- Main Message Card -->
-    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm dark:shadow-2xl transition-colors">
+    <div class="bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-white/10 rounded-2xl p-4 sm:p-6 space-y-5 shadow-card">
         
         <!-- Header Memo -->
-        <div class="border-b border-slate-100 dark:border-slate-700 pb-5 space-y-3">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-                <div class="flex items-center gap-2">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase bg-blue-100 dark:bg-blue-500/20 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30">
+        <div class="border-b border-slate-100 dark:border-white/5 pb-4 space-y-3">
+            <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-blue-300">
                         <i class="bi bi-lock-fill"></i>
-                        <span>Kategori: {{ ucfirst($message->category) }}</span>
+                        <span>{{ ucfirst($message->category) }}</span>
                     </span>
                     @if($batchRecipients && $batchRecipients->count() > 1)
-                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-500/30 font-mono">
+                        <span class="rounded-full border border-purple-200 bg-purple-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-purple-700 dark:border-purple-500/30 dark:bg-purple-500/15 dark:text-purple-300">
                             {{ $batchRecipients->count() }} Penerima
                         </span>
                     @endif
                 </div>
                 
-                <span class="text-xs font-mono text-slate-600 dark:text-slate-400">
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">
                     {{ $message->created_at->translatedFormat('l, d F Y · H:i') }} WIB
                 </span>
             </div>
 
-            <h1 class="font-display text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight leading-snug">
+            <h1 class="font-display text-xl sm:text-3xl text-slate-900 dark:text-white leading-snug">
                 {{ $message->subject }}
             </h1>
         </div>
 
         <!-- Sender & Recipient Box -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 dark:bg-slate-900/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 dark:bg-slate-900/60 p-4 rounded-2xl border border-slate-200 dark:border-white/10 text-xs">
             <div class="space-y-1">
-                <span class="text-slate-600 dark:text-slate-400 uppercase tracking-wider text-[10px] font-bold block">Pemberi Pesan (Pengirim):</span>
+                <span class="text-slate-600 dark:text-slate-400 uppercase tracking-wider text-[10px] font-bold block">Pengirim</span>
                 <div class="font-bold text-slate-900 dark:text-white text-sm">{{ $message->sender->name }}</div>
                 <div class="text-[11px] text-slate-600 dark:text-slate-300 font-mono">{{ $message->sender->nip ?? '-' }} · {{ $message->sender->job_title ?? 'Pegawai' }}</div>
             </div>
 
-            <div class="space-y-1 sm:border-l sm:border-slate-200 dark:sm:border-slate-700 sm:pl-4">
-                <span class="text-slate-600 dark:text-slate-400 uppercase tracking-wider text-[10px] font-bold block">Penerima Pesan:</span>
+            <div class="space-y-1 border-t border-slate-200 pt-4 dark:border-white/10 sm:border-l sm:border-t-0 sm:pt-0 sm:pl-4">
+                <span class="text-slate-600 dark:text-slate-400 uppercase tracking-wider text-[10px] font-bold block">Penerima</span>
                 @if($user->id === $message->sender_id && $batchRecipients && $batchRecipients->count() > 1)
                     <div class="font-bold text-slate-900 dark:text-white text-sm">{{ $batchRecipients->count() }} Pegawai Kampus</div>
                     <div class="text-[11px] text-slate-600 dark:text-slate-300 font-mono">Dikirim serentak (Salinan Privat Terpisah)</div>
@@ -72,15 +72,15 @@
 
         <!-- Message Body -->
         <div class="space-y-2">
-            <span class="text-xs uppercase font-bold text-slate-600 dark:text-slate-400 tracking-wider">Isi Pesan Kedinasan:</span>
-            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm sm:text-base leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-line font-sans">
+            <span class="text-xs uppercase font-bold text-slate-600 dark:text-slate-400 tracking-wider">Isi Pesan</span>
+            <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-[15px] leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-line font-sans">
                 {{ $message->body }}
             </div>
         </div>
 
         <!-- Recipient's Own Read Acknowledgement Status -->
         @if($user->id === $message->recipient_id)
-            <div class="pt-2 border-t border-slate-100 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
+            <div class="pt-3 border-t border-slate-100 dark:border-white/5 flex flex-col gap-2 sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
                 <div class="flex items-center gap-1.5 font-mono">
                     <i class="bi bi-shield-check text-emerald-500 text-base"></i>
                     <span>Terkonfirmasi: Pesan ini hanya dapat dibaca oleh Anda & {{ $message->sender->name }}</span>
@@ -97,8 +97,8 @@
 
     <!-- Sender Tracking Panel (Hanya Tampil untuk Pengirim jika dikirim ke multi-penerima) -->
     @if($batchRecipients && $user->id === $message->sender_id)
-        <div class="rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-6 space-y-4 shadow-sm transition-colors">
-            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
+        <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-800/60 p-4 sm:p-5 space-y-4 shadow-card">
+            <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 dark:border-white/5 pb-3">
                 <h3 class="text-xs uppercase font-bold text-slate-700 dark:text-slate-300 tracking-wider flex items-center gap-1.5">
                     <i class="bi bi-people-fill text-blue-600 dark:text-blue-400"></i>
                     <span>Status Keterbacaan Penerima ({{ $batchRecipients->whereNotNull('read_at')->count() }} / {{ $batchRecipients->count() }} Dibaca)</span>
@@ -108,9 +108,9 @@
                 </span>
             </div>
 
-            <div class="max-h-64 overflow-y-auto space-y-1.5 pr-1 text-xs">
+            <div class="max-h-72 overflow-y-auto space-y-1.5 pr-1 text-xs">
                 @foreach($batchRecipients as $br)
-                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 flex items-center justify-between gap-3">
                         <div class="min-w-0">
                             <div class="font-bold text-slate-900 dark:text-white truncate">{{ $br->recipient->name }}</div>
                             <div class="text-[10px] text-slate-600 dark:text-slate-300 font-mono truncate">

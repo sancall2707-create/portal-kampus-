@@ -11,17 +11,6 @@
         <span>Daftar Grup</span>
     </a>
 
-    {{-- Notifikasi --}}
-    @if(session('success'))
-        <div class="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
-            <i class="bi bi-check-circle-fill"></i><span>{{ session('success') }}</span>
-        </div>
-    @endif
-    @if(session('error'))
-        <div class="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
-            <i class="bi bi-exclamation-triangle-fill"></i><span>{{ session('error') }}</span>
-        </div>
-    @endif
     @if($errors->any())
         <div class="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
             <ul class="ml-5 list-disc space-y-0.5">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
@@ -97,7 +86,7 @@
                 <form action="{{ route('groups.review', $group->id) }}" method="POST">
                     @csrf
                     <input type="hidden" name="decision" value="approve">
-                    <button type="submit" class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white transition hover:bg-emerald-600 active:scale-[.98]">
+                    <button type="submit" class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl btn-primary px-4 text-sm font-bold text-white transition hover:btn-primary active:scale-[.98]">
                         <i class="bi bi-check2-circle"></i>
                         <span>Setujui Pembentukan Grup</span>
                     </button>

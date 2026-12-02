@@ -48,13 +48,6 @@
         @endif
     </div>
 
-    <!-- Success Alert -->
-    @if(session('success'))
-        <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs flex items-center gap-2">
-            <i class="bi bi-check-circle-fill text-emerald-600 dark:text-emerald-400"></i>
-            <span>{{ session('success') }}</span>
-        </div>
-    @endif
 
     <!-- Sub navigasi: satu baris, geser horizontal -->
     <div class="-mx-4 sm:mx-0 overflow-x-auto no-scrollbar fade-x">
@@ -112,7 +105,7 @@
                         @if($t->status !== 'done' && $user->can('task.receive'))
                             <form action="{{ route('operational.complete_task', $t->id) }}" method="POST" class="mt-3">
                                 @csrf
-                                <button type="submit" class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 text-xs font-bold text-white transition hover:bg-emerald-500 active:scale-[.98]">
+                                <button type="submit" class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl btn-primary text-xs font-bold text-white transition hover:btn-primary active:scale-[.98]">
                                     <i class="bi bi-check2-circle text-base"></i>
                                     <span>Konfirmasi Selesai</span>
                                 </button>

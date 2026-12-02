@@ -42,13 +42,6 @@
         @endif
     </div>
 
-    <!-- Success Alert -->
-    @if(session('success'))
-        <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs flex items-center gap-2">
-            <i class="bi bi-check-circle-fill text-emerald-600 dark:text-emerald-400"></i>
-            <span>{{ session('success') }}</span>
-        </div>
-    @endif
 
     <!-- Ketidakhadiran hari ini (LV-07) -->
     <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-card dark:border-white/10 dark:bg-slate-800/60 sm:p-5">

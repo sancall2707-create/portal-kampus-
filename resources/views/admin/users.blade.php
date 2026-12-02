@@ -24,16 +24,6 @@
 
     @include('admin.partials.nav', ['active' => 'users'])
 
-    @if(session('success'))
-        <div class="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
-            <i class="bi bi-check-circle-fill"></i><span>{{ session('success') }}</span>
-        </div>
-    @endif
-    @if(session('error'))
-        <div class="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
-            <i class="bi bi-exclamation-triangle-fill"></i><span>{{ session('error') }}</span>
-        </div>
-    @endif
     @if($errors->any())
         <div class="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
             <ul class="ml-5 list-disc space-y-0.5">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
@@ -391,7 +381,7 @@
                     <input type="password" name="new_password" required minlength="8" placeholder="Minimal 8 karakter" class="${inputCls}"></div>
                 <div class="grid grid-cols-2 gap-2 pt-2 sm:flex sm:justify-end">
                     <button type="button" onclick="closeActionModal()" class="rounded-xl bg-slate-100 px-4 py-2 font-semibold text-slate-700 dark:bg-white/10 dark:text-slate-200">Batal</button>
-                    <button type="submit" class="inline-flex h-11 items-center justify-center rounded-xl bg-amber-700 px-5 font-bold text-white hover:bg-amber-600">Reset Sandi</button>
+                    <button type="submit" class="inline-flex h-11 items-center justify-center rounded-xl btn-primary px-5 font-bold text-white hover:btn-primary">Reset Sandi</button>
                 </div>
             </form>`);
     }

@@ -18,11 +18,6 @@
 
     @include('admin.partials.nav', ['active' => 'dashboard'])
 
-    @if(session('success'))
-        <div class="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
-            <i class="bi bi-check-circle-fill"></i><span>{{ session('success') }}</span>
-        </div>
-    @endif
 
     {{-- Antrean keputusan --}}
     <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">

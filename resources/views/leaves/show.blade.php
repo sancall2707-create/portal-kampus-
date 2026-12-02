@@ -31,13 +31,6 @@
         @endif
     </div>
 
-    <!-- Success Alert -->
-    @if(session('success'))
-        <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs flex items-center gap-2">
-            <i class="bi bi-check-circle-fill text-emerald-600 dark:text-emerald-400"></i>
-            <span>{{ session('success') }}</span>
-        </div>
-    @endif
 
     <!-- Card 1: Informasi Permohonan -->
     <section class="{{ $card }} space-y-4">
@@ -218,7 +211,7 @@
                 </div>
 
                 <div class="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-[1fr_auto]">
-                    <button type="submit" name="decision" value="approve" class="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white transition hover:bg-emerald-500 active:scale-[.98]">
+                    <button type="submit" name="decision" value="approve" class="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl btn-primary px-4 text-xs font-bold text-white transition hover:btn-primary active:scale-[.98]">
                         <i class="bi bi-check-lg"></i>
                         <span>Validasi & Teruskan ke Koordinator</span>
                     </button>
@@ -245,7 +238,7 @@
                 </div>
 
                 <div class="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-[1fr_auto]">
-                    <button type="submit" name="decision" value="approve" class="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-purple-600 px-4 text-xs font-bold text-white transition hover:bg-purple-500 active:scale-[.98]">
+                    <button type="submit" name="decision" value="approve" class="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl btn-primary px-4 text-xs font-bold text-white transition hover:btn-primary active:scale-[.98]">
                         <i class="bi bi-check2-all"></i>
                         <span>Mengesahkan Resmi Izin</span>
                     </button>

@@ -192,7 +192,7 @@
                     </p>
                     <form action="{{ route('admin.stop_impersonate') }}" method="POST" class="shrink-0">
                         @csrf
-                        <button type="submit" class="flex items-center gap-1.5 rounded-xl bg-ink-900 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-ink-800">
+                        <button type="submit" class="flex items-center gap-1.5 rounded-xl btn-primary px-3.5 py-2 text-xs font-bold text-white transition hover:btn-primary">
                             <i class="bi bi-box-arrow-left"></i>
                             <span>Akhiri Simulasi</span>
                         </button>
@@ -230,6 +230,33 @@
     </nav>
     @endauth
 
+    <div id="toastStack" aria-live="polite">
+        @if(session('success'))
+            <div class="toast ok" role="status"><span class="toast-ico"><i class="bi bi-check-lg"></i></span><span>{{ session('success') }}</span></div>
+        @endif
+        @if(session('error'))
+            <div class="toast err" role="alert"><span class="toast-ico"><i class="bi bi-exclamation-lg"></i></span><span>{{ session('error') }}</span></div>
+        @endif
+    </div>
+
+    <script>
+        // Toast otomatis hilang; tombol submit menampilkan status memuat agar pengguna tahu aksi berjalan
+        document.querySelectorAll('#toastStack .toast').forEach(function (t) {
+            setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 320); }, 4200);
+            t.addEventListener('click', function () { t.remove(); });
+        });
+        document.addEventListener('submit', function (e) {
+            var f = e.target;
+            if (f.method && f.method.toLowerCase() === 'get') return;
+            var b = e.submitter || f.querySelector('button[type=submit]');
+            if (!b || b.dataset.noLoading !== undefined) return;
+            setTimeout(function () { b.classList.add('btn-loading'); }, 0);
+        });
+        window.addEventListener('pageshow', function () {
+            document.querySelectorAll('.btn-loading').forEach(function (b) { b.classList.remove('btn-loading'); });
+        });
+    </script>
+
     <div id="pushNotificationModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-ink-950/70 p-4 backdrop-blur-sm sm:items-center">
         <div class="w-full max-w-md space-y-4 rounded-3xl border border-slate-200 bg-white p-6 text-left shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:p-7">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
@@ -260,11 +287,11 @@
             </div>
 
             <div class="space-y-2 pt-1">
-                <button type="button" id="btnSubscribePush" onclick="handleSubscribePush()" class="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-700 py-2.5 px-4 text-xs font-semibold text-white transition hover:bg-blue-600">
+                <button type="button" id="btnSubscribePush" onclick="handleSubscribePush()" class="flex w-full items-center justify-center gap-2 rounded-xl btn-primary py-2.5 px-4 text-xs font-semibold text-white transition hover:btn-primary">
                     <i class="bi bi-bell"></i>
                     <span>Aktifkan Notifikasi di HP Ini</span>
                 </button>
-                <button type="button" id="btnTestPush" onclick="handleSendTestPush()" class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 py-2.5 px-4 text-xs font-semibold text-white transition hover:bg-emerald-600">
+                <button type="button" id="btnTestPush" onclick="handleSendTestPush()" class="flex w-full items-center justify-center gap-2 rounded-xl btn-primary py-2.5 px-4 text-xs font-semibold text-white transition hover:btn-primary">
                     <i class="bi bi-send-check"></i>
                     <span>Kirim Notifikasi Uji Coba Sekarang</span>
                 </button>
@@ -293,7 +320,7 @@
                     Fitur ini <strong class="text-slate-900 dark:text-white">masih dalam pengembangan</strong>.
                 </p>
             </div>
-            <button type="button" onclick="closeDevelopmentNotice()" class="w-full rounded-xl bg-ink-900 py-2.5 px-4 text-xs font-semibold text-white transition hover:bg-ink-800">
+            <button type="button" onclick="closeDevelopmentNotice()" class="w-full rounded-xl btn-primary py-2.5 px-4 text-xs font-semibold text-white transition hover:btn-primary">
                 Mengerti & Tutup
             </button>
         </div>

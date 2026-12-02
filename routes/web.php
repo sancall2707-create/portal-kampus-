@@ -33,6 +33,8 @@ Route::middleware(['auth'])->group(function () {
 
     // Layar Sapaan Intersepsi Koordinator (COM-01)
     Route::get('/sapaan-koordinator', [GreetingController::class, 'show'])->name('greeting.show');
+    Route::get('/sapaan-koordinator/baru', [GreetingController::class, 'create'])->name('greeting.create');
+    Route::post('/sapaan-koordinator', [GreetingController::class, 'store'])->name('greeting.store');
     Route::post('/sapaan-koordinator/acknowledge', [GreetingController::class, 'acknowledge'])->name('greeting.acknowledge');
 
     // Dashboard Utama & Seluruh Modul Operasional dengan Intersepsi Sapaan Wajib

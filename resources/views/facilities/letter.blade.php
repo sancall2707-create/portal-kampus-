@@ -31,7 +31,7 @@
             <span>Kembali ke Detail Reservasi</span>
         </a>
         <div class="flex items-center">
-            <button type="button" onclick="window.print()" class="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 px-5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-bold text-xs shadow-md transition">
+            <button type="button" onclick="window.print()" class="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 px-5 rounded-xl btn-primary hover:btn-primary text-white font-bold text-xs shadow-md transition">
                 <i class="bi bi-printer-fill"></i>
                 <span>Cetak / Simpan PDF</span>
             </button>

@@ -2,7 +2,7 @@
   "name": "SIAP PL Deltamas",
   "short_name": "SIAP PL",
   "description": "Sistem Informasi & Administrasi Pegawai Pangudi Luhur Deltamas",
-  "start_url": "/dashboard",
+  "start_url": "/sapaan-koordinator?src=pwa",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

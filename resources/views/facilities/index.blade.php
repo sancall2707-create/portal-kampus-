@@ -46,13 +46,6 @@
         </a>
     </div>
 
-    <!-- Success Alert -->
-    @if(session('success'))
-        <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs flex items-center gap-2">
-            <i class="bi bi-check-circle-fill text-emerald-600 dark:text-emerald-400"></i>
-            <span>{{ session('success') }}</span>
-        </div>
-    @endif
 
     <!-- Segmented tabs -->
     <div class="grid grid-cols-3 gap-1 rounded-2xl bg-slate-100 p-1 text-xs dark:bg-slate-800/70">

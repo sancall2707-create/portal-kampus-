@@ -81,6 +81,7 @@ class RolePermissionSeeder extends Seeder
                 'announcement.view',
                 'agenda.create',
                 'agenda.view.all',
+                'group.approve',
                 'group.supervise',
                 'leave.approve.final',
                 'leave.monitor.all',

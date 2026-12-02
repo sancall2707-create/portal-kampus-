@@ -163,11 +163,62 @@
 
     /* Aman area (notch / home indicator) */
     .safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+
+    /* === Prinsip dari video: konsistensi, tipografi, whitespace, UX === */
+    /* 1. Konsistensi: satu gaya tombol utama untuk semua aksi positif */
+    .btn-primary {
+        background-image: var(--grad-brand); color: #fff;
+        box-shadow: 0 10px 22px -12px rgba(22,49,110,0.6);
+        transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:active { transform: scale(.97); }
+    .btn-primary:disabled, .btn-loading { opacity: .7; pointer-events: none; }
+
+    /* 2. Tipografi: hierarki judul jelas, isi nyaman dibaca */
+    h1 { letter-spacing: -0.025em; line-height: 1.2; }
+    h2, h3 { letter-spacing: -0.015em; }
+    main p { line-height: 1.6; }
+    .text-hint { color: #6b7a94; font-size: 12px; line-height: 1.5; }
+    .dark .text-hint { color: #93a3bf; }
+
+    /* 3. Whitespace: jarak antar kartu lebih lega */
+    main section + section, main .portal-card + .portal-card { margin-top: 1.25rem; }
+
+    /* 4. UX: fokus terlihat jelas, umpan balik instan */
+    :focus-visible { outline: 2px solid #3b72cf; outline-offset: 2px; border-radius: 0.75rem; }
+    input:focus, select:focus, textarea:focus { border-color: #3b72cf !important; box-shadow: 0 0 0 4px rgba(59,114,207,.18); outline: none; }
+    .btn-loading { position: relative; }
+    .btn-loading::after {
+        content: ''; width: 14px; height: 14px; margin-left: 8px; border-radius: 50%;
+        border: 2px solid rgba(255,255,255,.4); border-top-color: #fff;
+        display: inline-block; animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Toast umpan balik (centang hijau / peringatan) */
+    #toastStack { position: fixed; z-index: 70; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 0.75rem); display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: 0 1rem; pointer-events: none; }
+    .toast {
+        pointer-events: auto; display: flex; align-items: center; gap: .625rem; width: 100%; max-width: 26rem;
+        padding: .75rem 1rem; border-radius: 1rem; font-size: 13px; font-weight: 600; line-height: 1.4;
+        background: #fff; color: #111b2f; border: 1px solid #e1e7f0;
+        box-shadow: 0 14px 34px -14px rgba(15,27,51,.45);
+        animation: toastIn .35s cubic-bezier(.2,.8,.2,1);
+    }
+    .dark .toast { background: #111b2f; color: #f1f5fd; border-color: rgba(255,255,255,.1); }
+    .toast .toast-ico { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 999px; color: #fff; font-size: 14px; }
+    .toast.ok .toast-ico { background: #059669; }
+    .toast.err .toast-ico { background: #dc2626; }
+    .toast.out { animation: toastOut .3s ease forwards; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(-14px) scale(.96); } to { opacity: 1; transform: none; } }
+    @keyframes toastOut { to { opacity: 0; transform: translateY(-10px) scale(.96); } }
 </style>
+
 <script>
-    if (localStorage.theme === 'light' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches)) {
-        document.documentElement.classList.remove('dark');
-    } else {
+    // Default terang; gelap hanya jika pengguna sudah memilihnya. Sama dengan halaman login.
+    if (localStorage.theme === 'dark') {
         document.documentElement.classList.add('dark');
+    } else {
+        document.documentElement.classList.remove('dark');
     }
 </script>

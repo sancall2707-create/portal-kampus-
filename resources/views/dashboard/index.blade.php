@@ -11,6 +11,22 @@
 @endphp
 <div class="mx-auto w-full max-w-6xl space-y-5 px-4 pt-5 pb-8 sm:px-6 lg:px-8 lg:pt-8">
 
+    {{-- Panic button: hanya peran dengan izin panic.trigger (satpam) --}}
+    @can('panic.trigger')
+        <form action="{{ route('operational.panic') }}" method="POST"
+              onsubmit="return confirm('DARURAT: Kirim sinyal PANIC BUTTON ke seluruh pimpinan kampus sekarang?')">
+            @csrf
+            <button type="submit" class="flex w-full items-center gap-4 rounded-[1.75rem] bg-rose-600 p-4 text-left text-white shadow-lg shadow-rose-600/30 transition active:scale-[0.98] sm:p-5">
+                <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/20 text-3xl"><i class="bi bi-exclamation-octagon-fill"></i></span>
+                <span class="min-w-0 flex-1">
+                    <b class="block text-base font-extrabold uppercase tracking-wide">Panic Button</b>
+                    <small class="mt-0.5 block text-xs leading-snug text-white/90">Tekan saat darurat. Pimpinan langsung diberi tahu.</small>
+                </span>
+                <i class="bi bi-chevron-right text-lg text-white/80"></i>
+            </button>
+        </form>
+    @endcan
+
     {{-- Sapaan + kartu perhatian --}}
     <section class="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div class="bg-brand shadow-brand relative overflow-hidden rounded-[1.75rem] p-5 sm:p-6">

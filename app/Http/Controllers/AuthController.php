@@ -81,7 +81,7 @@ class AuthController extends Controller
             'logged_in_at' => $now,
         ]);
 
-        return redirect()->intended(route('dashboard'));
+        return redirect()->route('greeting.show');
     }
 
     /**

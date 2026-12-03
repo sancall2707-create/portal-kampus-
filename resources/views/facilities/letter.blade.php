@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Surat Izin Fasilitas — {{ $booking->booking_code }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -14,22 +14,24 @@
         .font-mono { font-family: 'JetBrains Mono', monospace; }
         @media print {
             .no-print { display: none !important; }
-            body { background: white !important; color: black !important; padding: 0 !important; }
-            .print-border-none { border: none !important; shadow: none !important; }
+            html, body { background: white !important; color: black !important; padding: 0 !important; margin: 0 !important; }
+            .print-border-none { border: none !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; max-width: none !important; margin: 0 !important; }
+            .print-keep { break-inside: avoid; page-break-inside: avoid; }
+            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             @page { size: A4 portrait; margin: 15mm 20mm 15mm 20mm; }
         }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen py-6 px-4">
+<body class="bg-slate-100 text-slate-800 min-h-screen py-4 px-3 sm:py-6 sm:px-4 antialiased">
 
     <!-- Action Toolbar (Hidden on Print) -->
-    <div class="max-w-3xl mx-auto mb-6 no-print flex items-center justify-between">
-        <a href="{{ route('facilities.show', $booking->id) }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white px-3.5 py-2 rounded-xl border border-slate-300 shadow-sm transition">
+    <div class="max-w-3xl mx-auto mb-4 sm:mb-6 no-print flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <a href="{{ route('facilities.show', $booking->id) }}" class="inline-flex h-11 items-center justify-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white px-4 rounded-xl border border-slate-300 shadow-sm transition">
             <i class="bi bi-arrow-left"></i>
             <span>Kembali ke Detail Reservasi</span>
         </a>
-        <div class="flex items-center space-x-2">
-            <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md transition">
+        <div class="flex items-center">
+            <button type="button" onclick="window.print()" class="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 px-5 rounded-xl btn-primary hover:btn-primary text-white font-bold text-xs shadow-md transition">
                 <i class="bi bi-printer-fill"></i>
                 <span>Cetak / Simpan PDF</span>
             </button>
@@ -37,17 +39,17 @@
     </div>
 
     <!-- Official Paper Document Container (A4 Standard) -->
-    <div class="max-w-3xl mx-auto bg-white p-8 sm:p-12 rounded-3xl shadow-xl border border-slate-200 print-border-none space-y-6">
+    <div class="max-w-3xl mx-auto bg-white p-5 sm:p-12 rounded-2xl sm:rounded-3xl shadow-xl border border-slate-200 print-border-none space-y-6">
 
         <!-- Kop Surat Resmi Yayasan -->
         <div class="border-b-4 border-double border-slate-900 pb-4">
-            <div class="flex items-center gap-5">
-                <img src="{{ asset('images/logo-pangudi-luhur.png') }}" alt="Logo" class="h-20 w-20 object-contain shrink-0">
-                <div class="text-center flex-1">
+            <div class="flex flex-col items-center gap-3 sm:flex-row sm:gap-5 print:flex-row">
+                <img src="{{ asset('images/logo-pangudi-luhur.png') }}" alt="Logo" class="h-16 w-16 sm:h-20 sm:w-20 object-contain shrink-0">
+                <div class="text-center flex-1 min-w-0">
                     <h2 class="text-sm font-bold tracking-wider text-slate-700 uppercase">YAYASAN PANGUDI LUHUR PUSAT SEMARANG</h2>
-                    <h1 class="text-lg sm:text-xl font-extrabold text-slate-950 uppercase tracking-tight">KAMPUS PANGUDI LUHUR KOTA DELTAMAS</h1>
+                    <h1 class="text-base sm:text-xl font-extrabold text-slate-950 uppercase tracking-tight">KAMPUS PANGUDI LUHUR KOTA DELTAMAS</h1>
                     <p class="text-[11px] text-slate-600 font-medium">Jenjang: PG-TK · SD · SMP · SMA Pangudi Luhur Bernardus</p>
-                    <p class="text-[10px] text-slate-600 dark:text-slate-300 font-normal mt-0.5">
+                    <p class="text-[10px] text-slate-600 font-normal mt-0.5">
                         Jl. Deltamas Boulevard No. 1, Hegarmukti, Cikarang Pusat, Kabupaten Bekasi 17530<br>
                         Telepon: (021) 8997-2707 · Email: sekretariat@pangudiluhur-deltamas.sch.id
                     </p>
@@ -57,10 +59,10 @@
 
         <!-- Judul Surat & Nomor Registrasi -->
         <div class="text-center space-y-1">
-            <h3 class="text-base font-extrabold text-slate-900 underline uppercase tracking-wide">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 underline uppercase tracking-wide">
                 SURAT KETERANGAN IZIN PENGGUNAAN SARANA DAN PRASARANA
             </h3>
-            <p class="text-xs font-mono font-bold text-slate-700">
+            <p class="text-xs font-mono font-bold text-slate-700 break-all">
                 Nomor: {{ $booking->letter_number ?? '001/SIPF/YPL-DLT/XI/2026' }}
             </p>
         </div>
@@ -72,7 +74,7 @@
             </p>
 
             <!-- Data Pemohon -->
-            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-[11px]">
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-2 font-mono text-[11px] print-keep">
                 <div>Nama Pemohon: <strong class="text-slate-900 block font-sans font-bold text-xs">{{ $booking->requester_name }}</strong></div>
                 <div>NIP / Identitas: <strong class="text-slate-900 block">{{ $booking->requester_nip ?? '-' }}</strong></div>
                 <div>Unit / Instansi: <strong class="text-slate-900 block font-sans font-semibold">{{ $booking->unit_name ?? ($booking->organization_name ?? 'Kampus PL Deltamas') }}</strong></div>
@@ -84,10 +86,10 @@
             </p>
 
             <!-- Rincian Peminjaman -->
-            <table class="w-full text-xs border border-slate-300 border-collapse">
+            <table class="w-full text-xs border border-slate-300 border-collapse print-keep">
                 <tbody class="divide-y divide-slate-200">
                     <tr class="bg-slate-50">
-                        <td class="py-2 px-3 font-semibold w-1/3 text-slate-600">Sarpras / Fasilitas</td>
+                        <td class="py-2 px-3 font-semibold w-2/5 sm:w-1/3 align-top text-slate-600">Sarpras / Fasilitas</td>
                         <td class="py-2 px-3 font-bold text-slate-900">{{ $booking->facility_name }} (Kategori: {{ $booking->category_name }})</td>
                     </tr>
                     <tr>
@@ -146,20 +148,20 @@
         </div>
 
         <!-- Kolom Pengesahan Tanda Tangan & QR Code Dinamis Satpam -->
-        <div class="pt-4 border-t border-slate-200">
-            <div class="flex items-center justify-between text-xs">
+        <div class="pt-4 border-t border-slate-200 print-keep">
+            <div class="flex flex-col items-center gap-5 text-xs sm:flex-row sm:items-center sm:justify-between print:flex-row print:justify-between">
                 
                 <!-- QR Code Validasi Satpam -->
                 <div class="text-center p-3 border border-slate-200 rounded-2xl bg-slate-50 shrink-0">
                     <div class="h-20 w-20 bg-slate-900 text-white rounded-xl flex flex-col items-center justify-center p-2 mx-auto">
                         <i class="bi bi-qr-code text-3xl text-emerald-400"></i>
                     </div>
-                    <span class="text-[9px] font-mono block mt-1 text-slate-600 dark:text-slate-300 font-bold uppercase">Verifikasi Satpam</span>
-                    <span class="text-[8px] font-mono text-slate-600 dark:text-slate-400">{{ substr($booking->booking_code, 0, 10) }}</span>
+                    <span class="text-[10px] font-mono block mt-1 text-slate-600 font-bold uppercase">Verifikasi Satpam</span>
+                    <span class="text-[8px] font-mono text-slate-600">{{ substr($booking->booking_code, 0, 10) }}</span>
                 </div>
 
                 <!-- Tanda Tangan Koordinator Sarpras -->
-                <div class="text-right space-y-1">
+                <div class="text-center sm:text-right print:text-right space-y-1">
                     <p class="text-[11px] text-slate-600">
                         Cikarang Pusat, {{ \Carbon\Carbon::parse($booking->approved_at ?? now())->translatedFormat('d F Y') }}
                     </p>
@@ -177,7 +179,7 @@
                     <p class="font-extrabold text-slate-950 underline text-sm">
                         {{ $coordinatorApproval->approver_name ?? 'Br. Stefanus Ngadenin, FIC' }}
                     </p>
-                    <p class="text-[10px] text-slate-600 dark:text-slate-300 font-mono">
+                    <p class="text-[10px] text-slate-600 font-mono">
                         Koordinator Sekolah PL Deltamas
                     </p>
                 </div>

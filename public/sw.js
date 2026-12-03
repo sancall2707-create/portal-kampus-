@@ -1,4 +1,4 @@
-const CACHE_NAME = 'siap-pl-v2';
+const CACHE_NAME = 'siap-pl-v3';
 const ASSETS_TO_CACHE = [
   '/',
   '/login',
@@ -70,10 +70,10 @@ self.addEventListener('push', (event) => {
     body: data.body,
     icon: data.icon || '/icons/icon-192x192.png',
     badge: data.badge || '/icons/icon-192x192.png',
-    vibrate: [200, 100, 200, 100, 200],
-    tag: 'siap-notification-' + Date.now(),
+    vibrate: data.urgent ? [600, 200, 600, 200, 600, 200, 600] : [200, 100, 200, 100, 200],
+    tag: data.urgent ? 'siap-panic' : 'siap-notification-' + Date.now(),
     renotify: true,
-    requireInteraction: false,
+    requireInteraction: !!data.urgent,
     data: {
       url: data.url || '/dashboard'
     }

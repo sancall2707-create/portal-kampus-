@@ -57,6 +57,7 @@ class PrivateMessageController extends Controller
                 'created_at'      => $first->created_at,
                 'total_recipients'=> $total,
                 'read_count'      => $readCount,
+                'done_count'      => $items->where('task_status', 'done')->count(),
                 'recipients'      => $items->pluck('recipient')->filter(),
                 'sample_item'     => $first,
             ];
@@ -185,6 +186,41 @@ class PrivateMessageController extends Controller
         }
 
         return view('messages.show', compact('message', 'batchRecipients', 'user'));
+    }
+
+    /**
+     * Penerima instruksi memperbarui status tugas: diterima -> dikerjakan -> selesai.
+     * Bukan balasan chat; hanya penanda status satu langkah ke depan.
+     */
+    public function updateTaskStatus(Request $request, $id)
+    {
+        $user = Auth::user();
+        $message = PrivateMessage::with('sender')->findOrFail($id);
+
+        abort_unless($message->recipient_id === $user->id && $message->isTask(), 403);
+
+        $next = PrivateMessage::TASK_FLOW[$message->task_status] ?? null;
+        $requested = $request->validate(['status' => ['required', 'in:accepted,in_progress,done']])['status'];
+
+        if ($next === null || $requested !== $next) {
+            return back()->withErrors(['status' => 'Urutan status tidak valid.']);
+        }
+
+        $column = ['accepted' => 'accepted_at', 'in_progress' => 'started_at', 'done' => 'completed_at'][$next];
+        $message->update(['task_status' => $next, $column => now()]);
+
+        try {
+            $push = app(WebPushService::class);
+            if ($push->isConfigured()) {
+                $push->sendToUser($message->sender, [
+                    'title' => PrivateMessage::TASK_LABELS[$next],
+                    'body'  => "{$user->name}: {$message->subject}",
+                    'url'   => route('messages.show', $message->id),
+                ]);
+            }
+        } catch (\Throwable $e) {}
+
+        return back()->with('success', 'Status tugas diperbarui: ' . PrivateMessage::TASK_LABELS[$next] . '.');
     }
 
     /**

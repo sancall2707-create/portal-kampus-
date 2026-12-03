@@ -234,6 +234,24 @@ class OperationalController extends Controller
             DB::table('panic_alert_recipients')->insert($recData);
         }
 
+        // Push darurat ke HP seluruh penerima (gagal kirim tidak boleh menggagalkan alarm)
+        try {
+            $push = app(WebPushService::class);
+            if ($push->isConfigured()) {
+                $unitCode = DB::table('units')->where('id', $unitId)->value('code');
+                $payload = [
+                    'title'   => 'DARURAT: PANIC BUTTON',
+                    'body'    => "{$user->name} menekan panic button" . ($unitCode ? " ({$unitCode})" : '') . '. Segera cek!',
+                    'url'     => route('operational.index', ['tab' => 'panic']),
+                    'urgent'  => true,
+                ];
+                User::whereIn('id', $urgentRecipients)->where('id', '!=', $user->id)->get()
+                    ->each(fn ($u) => $push->sendToUser($u, $payload));
+            }
+        } catch (\Throwable $e) {
+            \Log::error('Panic push gagal: ' . $e->getMessage());
+        }
+
         return redirect()->route('operational.index', ['tab' => 'panic'])
             ->with('success', 'SINYAL PANIC BUTTON TELAH AKTIF! Notifikasi darurat dikirimkan ke pimpinan.');
     }

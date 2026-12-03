@@ -2,20 +2,20 @@
 <html lang="id" class="dark">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'SIAP PL Deltamas')</title>
 
     @include('partials.design-head')
 
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#102433">
+    <meta name="theme-color" content="#16316e">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="SIAP PL">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-blue-800 selection:text-white">
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-blue-700 selection:text-white">
 @auth
     @php
         $portalUser = Auth::user();
@@ -54,35 +54,43 @@
                 ['route' => 'admin.master', 'pattern' => 'admin.master', 'icon' => 'bi-diagram-3-fill', 'label' => 'Data Induk'],
             ];
         }
+
+        // Tab bawah (ponsel). Menu membuka drawer berisi seluruh navigasi.
+        $bottomTabs = [
+            ['route' => 'dashboard', 'pattern' => 'dashboard', 'icon' => 'bi-house-door', 'label' => 'Beranda', 'badge' => 0],
+            ['route' => 'announcements.index', 'pattern' => 'announcements.*', 'icon' => 'bi-megaphone', 'label' => 'Info', 'badge' => $navBadges['announcements'] ?? 0],
+            ['route' => 'agendas.index', 'pattern' => 'agendas.*', 'icon' => 'bi-calendar3', 'label' => 'Agenda', 'badge' => 0],
+            ['route' => 'messages.index', 'pattern' => 'messages.*', 'icon' => 'bi-chat-left-text', 'label' => 'Pesan', 'badge' => $navBadges['messages'] ?? 0],
+        ];
     @endphp
 
-    <div id="navDrawerBackdrop" onclick="toggleNavDrawer()" class="fixed inset-0 bg-ink-950/70 backdrop-blur-sm z-40 transition-opacity duration-300 opacity-0 pointer-events-none lg:hidden"></div>
+    <div id="navDrawerBackdrop" onclick="toggleNavDrawer()" class="fixed inset-0 z-40 bg-ink-950/70 opacity-0 backdrop-blur-sm transition-opacity duration-300 pointer-events-none lg:hidden"></div>
 
-    <aside id="navDrawer" class="fixed inset-y-0 left-0 z-50 flex w-[17.5rem] max-w-[86vw] -translate-x-full flex-col border-r border-white/10 bg-ink-950 text-slate-200 transition-transform duration-300 ease-out lg:translate-x-0">
+    <aside id="navDrawer" class="fixed inset-y-0 left-0 z-50 flex w-[18rem] max-w-[86vw] -translate-x-full flex-col border-r border-white/10 bg-ink-950 text-slate-200 transition-transform duration-300 ease-out lg:translate-x-0">
         <div class="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-4">
             <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-3" onclick="closeNavDrawer()">
-                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white p-1 shadow-sm ring-2 ring-gold-500/80">
+                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white p-1 shadow-sm ring-2 ring-blue-400/60">
                     <img src="{{ asset('images/logo-pangudi-luhur.png') }}" alt="Logo PL Deltamas" class="h-full w-full rounded-full object-contain" />
                 </span>
                 <span class="min-w-0 text-left">
-                    <span class="block truncate font-display text-base font-semibold leading-tight text-white">SIAP PL Deltamas</span>
+                    <span class="block truncate font-display text-base leading-tight text-white">SIAP PL Deltamas</span>
                     <span class="mt-0.5 block truncate text-[11px] text-slate-400">{{ $portalUnits }}</span>
                 </span>
             </a>
-            <button type="button" onclick="toggleNavDrawer()" class="grid h-9 w-9 place-items-center rounded-lg text-slate-300 hover:bg-white/10 lg:hidden" title="Tutup menu">
+            <button type="button" onclick="toggleNavDrawer()" class="grid h-10 w-10 place-items-center rounded-full text-slate-300 hover:bg-white/10 lg:hidden" title="Tutup menu" aria-label="Tutup menu">
                 <i class="bi bi-x-lg"></i>
             </button>
         </div>
 
         <div class="mx-4 mt-4 rounded-2xl border border-white/10 bg-white/5 px-3 py-3">
             <div class="flex items-center gap-3">
-                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gold-500/20 font-semibold text-gold-300">
+                <span class="bg-brand grid h-11 w-11 shrink-0 place-items-center rounded-full text-sm font-bold uppercase">
                     {{ mb_substr($portalUser->name, 0, 2) }}
                 </span>
                 <span class="min-w-0">
                     <span class="block truncate text-sm font-semibold text-white">{{ $portalUser->name }}</span>
                     <span class="block truncate font-mono text-[11px] text-slate-400">{{ $portalUser->nip ?? $portalUser->email }}</span>
-                    <span class="mt-1 inline-flex rounded-full bg-gold-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gold-300">{{ $portalRole }}</span>
+                    <span class="mt-1 inline-flex rounded-full bg-blue-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-blue-200">{{ $portalRole }}</span>
                 </span>
             </div>
         </div>
@@ -95,8 +103,8 @@
                         @foreach($items as $item)
                             @php $active = request()->routeIs($item['pattern']); @endphp
                             <a href="{{ route($item['route']) }}" onclick="closeNavDrawer()"
-                               class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition {{ $active ? 'bg-white text-ink-950 shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
-                                <i class="bi {{ $item['icon'] }} w-5 text-center text-base {{ $active ? 'text-blue-700' : 'text-gold-400' }}"></i>
+                               class="flex items-center gap-3 rounded-2xl px-3 py-3 text-[13px] font-semibold transition {{ $active ? 'bg-brand shadow-brand' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
+                                <i class="bi {{ $item['icon'] }} w-5 text-center text-base {{ $active ? 'text-white' : 'text-blue-300' }}"></i>
                                 <span class="leading-snug">{{ $item['label'] }}</span>
                             </a>
                         @endforeach
@@ -106,13 +114,13 @@
 
             <div>
                 <p class="label-caps px-3 pb-2">Lainnya</p>
-                <button type="button" onclick="showDevelopmentNotice()" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">
-                    <i class="bi bi-book-half w-5 text-center text-base text-gold-400"></i>
+                <button type="button" onclick="showDevelopmentNotice()" class="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left text-[13px] font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white">
+                    <i class="bi bi-book-half w-5 text-center text-base text-blue-300"></i>
                     <span>Kurikulum</span>
                 </button>
-                <button type="button" onclick="openNotificationModal()" class="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">
+                <button type="button" onclick="openNotificationModal()" class="flex w-full items-center justify-between gap-3 rounded-2xl px-3 py-3 text-left text-[13px] font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white">
                     <span class="flex items-center gap-3">
-                        <i class="bi bi-bell w-5 text-center text-base text-gold-400"></i>
+                        <i class="bi bi-bell w-5 text-center text-base text-blue-300"></i>
                         <span>Notifikasi Smartphone</span>
                     </span>
                     <span id="drawerPushTag" class="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[10px] text-slate-300">Cek</span>
@@ -123,7 +131,7 @@
         <div class="border-t border-white/10 p-4">
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
-                <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-300/30 bg-rose-500/10 px-4 py-2.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/20">
+                <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-xs font-bold text-rose-300 transition hover:bg-rose-500/20">
                     <i class="bi bi-box-arrow-right"></i>
                     <span>Keluar dari Akun</span>
                 </button>
@@ -132,18 +140,18 @@
     </aside>
 @endauth
 
-    <div class="flex min-h-screen flex-col pb-[5.5rem] lg:pb-0 lg:pl-[17.5rem]">
-        <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-slate-50/90 backdrop-blur dark:border-slate-800 dark:bg-slate-950/85">
-            <div class="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+    <div class="flex min-h-screen flex-col pb-[7rem] lg:pb-0 @auth lg:pl-[18rem] @endauth">
+        <header class="sticky top-0 z-30 border-b border-slate-200/70 bg-slate-50/85 backdrop-blur-xl dark:border-white/5 dark:bg-slate-950/80">
+            <div class="flex h-[4.25rem] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
                 <div class="min-w-0">
                     @auth
                         <a href="{{ route('dashboard') }}" class="flex items-center gap-3 lg:hidden">
-                            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white p-0.5 ring-1 ring-slate-200 dark:ring-white/20">
-                                <img src="{{ asset('images/logo-pangudi-luhur.png') }}" alt="Logo PL Deltamas" class="h-full w-full rounded-full object-contain" />
+                            <span class="bg-brand grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-bold uppercase">
+                                {{ mb_substr($portalUser->name, 0, 2) }}
                             </span>
                             <span class="min-w-0">
-                                <span class="block truncate text-sm font-semibold text-slate-900 dark:text-white">SIAP PL Deltamas</span>
-                                <span class="block truncate text-[11px] text-slate-600 dark:text-slate-300">{{ $portalUnits }}</span>
+                                <span class="block truncate text-[11px] text-slate-600 dark:text-slate-400">{{ $portalUnits }}</span>
+                                <span class="block truncate text-[15px] font-bold leading-tight text-slate-900 dark:text-white">{{ explode(' ', trim($portalUser->name))[0] }}</span>
                             </span>
                         </a>
                         <div class="hidden lg:block">
@@ -151,33 +159,27 @@
                             <p class="truncate text-sm text-slate-600 dark:text-slate-300">{{ $portalRole }} · {{ $portalUnits }}</p>
                         </div>
                     @else
-                        <a href="{{ route('landing') }}" class="font-display text-lg font-semibold text-slate-900 dark:text-white">SIAP PL Deltamas</a>
+                        <a href="{{ route('landing') }}" class="font-display text-lg text-slate-900 dark:text-white">SIAP PL Deltamas</a>
                     @endauth
                 </div>
 
                 <div class="flex items-center gap-2">
-                    @auth
-                    <button type="button" onclick="openNotificationModal()" class="relative grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:border-gold-400 dark:border-white/15 dark:bg-white/5 dark:text-slate-200 dark:hover:border-gold-400" title="Pengaturan Notifikasi Smartphone">
-                        <i class="bi bi-bell text-base"></i>
-                        <span id="pushHeaderDot" class="absolute right-2 top-2 hidden h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
-                    </button>
-                    @endauth
-
-                    <button type="button" onclick="toggleTheme()" class="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:border-gold-400 dark:border-white/15 dark:bg-white/5 dark:text-slate-200 dark:hover:border-gold-400" title="Ganti Tema">
-                        <i id="themeIconSun" class="bi bi-sun-fill hidden text-gold-400 dark:inline"></i>
+                    <button type="button" onclick="toggleTheme()" class="grid h-11 w-11 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 transition active:scale-95 dark:border-white/10 dark:bg-slate-900 dark:text-slate-200" title="Ganti Tema" aria-label="Ganti tema">
+                        <i id="themeIconSun" class="bi bi-sun-fill hidden text-blue-300 dark:inline"></i>
                         <i id="themeIconMoon" class="bi bi-moon-stars-fill inline dark:hidden"></i>
                     </button>
 
                     @auth
-                    <button type="button" onclick="toggleNavDrawer()" class="grid h-10 w-10 place-items-center rounded-full bg-ink-900 text-white lg:hidden" title="Buka Menu Navigasi">
-                        <i class="bi bi-list text-lg leading-none"></i>
+                    <button type="button" onclick="openNotificationModal()" class="relative grid h-11 w-11 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 transition active:scale-95 dark:border-white/10 dark:bg-slate-900 dark:text-slate-200" title="Pengaturan Notifikasi Smartphone" aria-label="Notifikasi">
+                        <i class="bi bi-bell text-base"></i>
+                        <span id="pushHeaderDot" class="absolute right-2.5 top-2.5 hidden h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
                     </button>
                     @endauth
                 </div>
             </div>
         </header>
 
-        <main class="w-full min-w-0 flex-1">
+        <main class="mx-auto w-full min-w-0 max-w-5xl flex-1">
             @if(session('impersonator_id'))
                 {{-- Pita peringatan mode simulasi akun agar koordinator tidak lupa keluar --}}
                 <div class="flex flex-col gap-3 border-b border-amber-300 bg-amber-100 px-4 py-3 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
@@ -190,7 +192,7 @@
                     </p>
                     <form action="{{ route('admin.stop_impersonate') }}" method="POST" class="shrink-0">
                         @csrf
-                        <button type="submit" class="flex items-center gap-1.5 rounded-xl bg-ink-900 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-ink-800">
+                        <button type="submit" class="flex items-center gap-1.5 rounded-xl btn-primary px-3.5 py-2 text-xs font-bold text-white transition hover:btn-primary">
                             <i class="bi bi-box-arrow-left"></i>
                             <span>Akhiri Simulasi</span>
                         </button>
@@ -201,33 +203,59 @@
             @yield('content')
         </main>
 
-        <footer class="border-t border-slate-200 px-4 py-4 text-center text-xs text-slate-600 dark:border-slate-800 dark:text-slate-300">
+        <footer class="px-4 py-4 text-center text-[11px] text-slate-600 dark:text-slate-400">
             &copy; 2026 Yayasan Pangudi Luhur Kota Deltamas · SIAP PL Deltamas
         </footer>
     </div>
 
     @auth
-    <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95 lg:hidden">
-        <div class="grid grid-cols-4">
-            <a href="{{ route('dashboard') }}" class="flex flex-col items-center gap-1 px-2 py-2.5 text-[11px] font-semibold {{ request()->routeIs('dashboard') ? 'text-blue-700 dark:text-blue-300' : 'text-slate-600 dark:text-slate-300' }}">
-                <i class="bi bi-house-door text-base"></i>
-                <span>Beranda</span>
-            </a>
-            <a href="{{ route('announcements.index') }}" class="flex flex-col items-center gap-1 px-2 py-2.5 text-[11px] font-semibold {{ request()->routeIs('announcements.*') ? 'text-blue-700 dark:text-blue-300' : 'text-slate-600 dark:text-slate-300' }}">
-                <i class="bi bi-megaphone text-base"></i>
-                <span>Siaran</span>
-            </a>
-            <a href="{{ route('agendas.index') }}" class="flex flex-col items-center gap-1 px-2 py-2.5 text-[11px] font-semibold {{ request()->routeIs('agendas.*') ? 'text-blue-700 dark:text-blue-300' : 'text-slate-600 dark:text-slate-300' }}">
-                <i class="bi bi-calendar3 text-base"></i>
-                <span>Agenda</span>
-            </a>
-            <button type="button" onclick="toggleNavDrawer()" class="flex flex-col items-center gap-1 px-2 py-2.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-                <i class="bi bi-grid text-base"></i>
+    {{-- Navigasi bawah melayang (ponsel). Di desktop diganti sidebar. --}}
+    <nav class="fixed inset-x-4 bottom-3 z-30 mx-auto max-w-md lg:hidden safe-bottom sm:max-w-lg" aria-label="Navigasi utama">
+        <div class="grid grid-cols-5 gap-1 rounded-[1.75rem] border border-slate-200/80 bg-white/[0.97] p-2 shadow-[0_14px_34px_-14px_rgba(15,27,51,0.4)] backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/[0.97]">
+            @foreach($bottomTabs as $tab)
+                @php $on = request()->routeIs($tab['pattern']); @endphp
+                <a href="{{ route($tab['route']) }}" class="relative flex min-h-[3.4rem] flex-col items-center justify-center gap-0.5 rounded-[1.25rem] text-[10.5px] font-semibold transition {{ $on ? 'bg-brand shadow-brand' : 'text-slate-600 dark:text-slate-400' }}" @if($on) aria-current="page" @endif>
+                    <i class="bi {{ $tab['icon'] }} text-[1.15rem] leading-none"></i>
+                    <span>{{ $tab['label'] }}</span>
+                    @if(($tab['badge'] ?? 0) > 0)
+                        <span class="absolute right-[calc(50%-1.5rem)] top-1.5 grid h-4 min-w-4 place-items-center rounded-full border-2 border-white bg-rose-600 px-1 text-[9.5px] font-bold leading-none text-white dark:border-slate-900 dark:bg-rose-500">{{ $tab['badge'] > 9 ? '9+' : $tab['badge'] }}</span>
+                    @endif
+                </a>
+            @endforeach
+            <button type="button" onclick="toggleNavDrawer()" class="flex min-h-[3.4rem] flex-col items-center justify-center gap-0.5 rounded-[1.25rem] text-[10.5px] font-semibold text-slate-600 transition dark:text-slate-400" aria-label="Buka menu">
+                <i class="bi bi-grid text-[1.15rem] leading-none"></i>
                 <span>Menu</span>
             </button>
         </div>
     </nav>
     @endauth
+
+    <div id="toastStack" aria-live="polite">
+        @if(session('success'))
+            <div class="toast ok" role="status"><span class="toast-ico"><i class="bi bi-check-lg"></i></span><span>{{ session('success') }}</span></div>
+        @endif
+        @if(session('error'))
+            <div class="toast err" role="alert"><span class="toast-ico"><i class="bi bi-exclamation-lg"></i></span><span>{{ session('error') }}</span></div>
+        @endif
+    </div>
+
+    <script>
+        // Toast otomatis hilang; tombol submit menampilkan status memuat agar pengguna tahu aksi berjalan
+        document.querySelectorAll('#toastStack .toast').forEach(function (t) {
+            setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 320); }, 4200);
+            t.addEventListener('click', function () { t.remove(); });
+        });
+        document.addEventListener('submit', function (e) {
+            var f = e.target;
+            if (f.method && f.method.toLowerCase() === 'get') return;
+            var b = e.submitter || f.querySelector('button[type=submit]');
+            if (!b || b.dataset.noLoading !== undefined) return;
+            setTimeout(function () { b.classList.add('btn-loading'); }, 0);
+        });
+        window.addEventListener('pageshow', function () {
+            document.querySelectorAll('.btn-loading').forEach(function (b) { b.classList.remove('btn-loading'); });
+        });
+    </script>
 
     <div id="pushNotificationModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-ink-950/70 p-4 backdrop-blur-sm sm:items-center">
         <div class="w-full max-w-md space-y-4 rounded-3xl border border-slate-200 bg-white p-6 text-left shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:p-7">
@@ -259,11 +287,11 @@
             </div>
 
             <div class="space-y-2 pt-1">
-                <button type="button" id="btnSubscribePush" onclick="handleSubscribePush()" class="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-700 py-2.5 px-4 text-xs font-semibold text-white transition hover:bg-blue-600">
+                <button type="button" id="btnSubscribePush" onclick="handleSubscribePush()" class="flex w-full items-center justify-center gap-2 rounded-xl btn-primary py-2.5 px-4 text-xs font-semibold text-white transition hover:btn-primary">
                     <i class="bi bi-bell"></i>
                     <span>Aktifkan Notifikasi di HP Ini</span>
                 </button>
-                <button type="button" id="btnTestPush" onclick="handleSendTestPush()" class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 py-2.5 px-4 text-xs font-semibold text-white transition hover:bg-emerald-600">
+                <button type="button" id="btnTestPush" onclick="handleSendTestPush()" class="flex w-full items-center justify-center gap-2 rounded-xl btn-primary py-2.5 px-4 text-xs font-semibold text-white transition hover:btn-primary">
                     <i class="bi bi-send-check"></i>
                     <span>Kirim Notifikasi Uji Coba Sekarang</span>
                 </button>
@@ -292,7 +320,7 @@
                     Fitur ini <strong class="text-slate-900 dark:text-white">masih dalam pengembangan</strong>.
                 </p>
             </div>
-            <button type="button" onclick="closeDevelopmentNotice()" class="w-full rounded-xl bg-ink-900 py-2.5 px-4 text-xs font-semibold text-white transition hover:bg-ink-800">
+            <button type="button" onclick="closeDevelopmentNotice()" class="w-full rounded-xl btn-primary py-2.5 px-4 text-xs font-semibold text-white transition hover:btn-primary">
                 Mengerti & Tutup
             </button>
         </div>

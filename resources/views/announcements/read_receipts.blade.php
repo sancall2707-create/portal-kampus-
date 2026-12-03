@@ -3,70 +3,96 @@
 @section('title', 'Laporan Keterbacaan — SIAP PL Deltamas')
 
 @section('content')
-<div class="w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-7">
+<div class="w-full px-4 pt-5 pb-8 sm:px-6 sm:pt-8 lg:px-8 space-y-5">
 
-    <!-- Announcement Summary Card -->
-    <div class="rounded-2xl border {{ $announcement->is_urgent ? 'border-rose-300 dark:border-rose-500/40 bg-rose-50/50 dark:bg-rose-950/20' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/50' }} p-6 space-y-3 shadow-sm dark:shadow-xl backdrop-blur transition-colors">
-        <div class="flex items-center space-x-2 flex-wrap gap-y-1">
+    <a href="{{ route('announcements.index') }}" class="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-600 transition dark:border-white/10 dark:bg-slate-800 dark:text-slate-300">
+        <i class="bi bi-arrow-left"></i>
+        <span>Kembali ke Papan Siaran</span>
+    </a>
+
+    <!-- Ringkasan siaran -->
+    <article class="rounded-2xl border {{ $announcement->is_urgent ? 'border-rose-300 dark:border-rose-500/40 bg-rose-50/60 dark:bg-rose-950/20' : 'border-slate-200 dark:border-white/10 bg-white dark:bg-slate-800/60' }} p-4 sm:p-5 shadow-card">
+        <div class="flex flex-wrap items-center gap-1.5">
             @if($announcement->scope === 'campus')
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] uppercase font-bold bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-500/30">
-                    Kampus PL Deltamas
-                </span>
+                <span class="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-blue-300">Kampus</span>
             @else
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] uppercase font-bold bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30">
-                    Unit {{ $announcement->unit_code }}
-                </span>
+                <span class="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-blue-300">Unit {{ $announcement->unit_code }}</span>
             @endif
 
             @if($announcement->is_urgent)
-                <span class="px-2 py-0.5 rounded-md text-[10px] uppercase font-bold bg-rose-100 dark:bg-rose-500/30 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/40">
-                    PENTING
-                </span>
+                <span class="rounded-full border border-rose-300 bg-rose-100 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/25 dark:text-rose-200">Penting</span>
             @endif
-            <span class="text-xs text-slate-600 dark:text-slate-300 font-mono">Disiarkan {{ \Carbon\Carbon::parse($announcement->publish_at)->translatedFormat('d M Y, H:i') }} WIB</span>
         </div>
 
-        <div class="text-base text-slate-900 dark:text-white font-medium leading-relaxed">
-            "{{ $announcement->body }}"
-        </div>
+        <p class="mt-3 text-[15px] leading-relaxed text-slate-800 dark:text-slate-100 font-medium">{{ $announcement->body }}</p>
 
-        <div class="text-xs text-slate-600 dark:text-slate-300 pt-1 border-t border-slate-100 dark:border-slate-800/80">
-            Pengirim: <strong class="text-slate-700 dark:text-slate-300">{{ $announcement->sender_name }}</strong> ({{ $announcement->sender_title }})
+        <div class="mt-4 flex items-center gap-3 border-t border-slate-100 pt-3 dark:border-white/5">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold">{{ strtoupper(substr($announcement->sender_name, 0, 1)) }}</span>
+            <div class="min-w-0 flex-1 leading-tight">
+                <div class="truncate text-[13px] font-bold text-slate-800 dark:text-slate-100">{{ $announcement->sender_name }}</div>
+                <div class="truncate text-[11px] text-slate-500 dark:text-slate-400">{{ $announcement->sender_title }}</div>
+            </div>
+            <div class="shrink-0 text-right text-[11px] leading-tight text-slate-500 dark:text-slate-400">
+                <div>{{ \Carbon\Carbon::parse($announcement->publish_at)->translatedFormat('d M Y') }}</div>
+                <div>{{ \Carbon\Carbon::parse($announcement->publish_at)->translatedFormat('H:i') }} WIB</div>
+            </div>
         </div>
-    </div>
+    </article>
 
     <!-- Metrics Cards (COM-02) -->
-    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 p-4 space-y-1 shadow-sm transition-colors">
-            <div class="text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-300 font-semibold">Total Target</div>
-            <div class="text-2xl font-bold text-slate-900 dark:text-white font-mono">{{ $totalRecipients }} <span class="text-xs text-slate-600 dark:text-slate-400">Pegawai</span></div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-800/60 p-3.5 space-y-1 shadow-card">
+            <div class="text-[10px] uppercase tracking-wide text-slate-600 dark:text-slate-300 font-semibold">Total Target</div>
+            <div class="text-xl font-bold text-slate-900 dark:text-white font-mono">{{ $totalRecipients }} <span class="text-xs text-slate-600 dark:text-slate-400">Pegawai</span></div>
         </div>
-        <div class="rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 p-4 space-y-1 shadow-sm transition-colors">
-            <div class="text-[11px] uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-semibold">Sudah Membaca</div>
-            <div class="text-2xl font-bold text-emerald-800 dark:text-emerald-300 font-mono">{{ $readCount }} <span class="text-xs text-emerald-600 dark:text-emerald-400">Pegawai</span></div>
+        <div class="rounded-2xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 p-3.5 space-y-1">
+            <div class="text-[10px] uppercase tracking-wide text-emerald-700 dark:text-emerald-400 font-semibold">Sudah Membaca</div>
+            <div class="text-xl font-bold text-emerald-800 dark:text-emerald-300 font-mono">{{ $readCount }} <span class="text-xs text-emerald-600 dark:text-emerald-400">Pegawai</span></div>
         </div>
-        <div class="rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 p-4 space-y-1 shadow-sm transition-colors">
-            <div class="text-[11px] uppercase tracking-wider text-amber-700 dark:text-amber-400 font-semibold">Belum Membaca</div>
-            <div class="text-2xl font-bold text-amber-800 dark:text-amber-300 font-mono">{{ $unreadCount }} <span class="text-xs text-amber-600 dark:text-amber-400">Pegawai</span></div>
+        <div class="rounded-2xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 p-3.5 space-y-1">
+            <div class="text-[10px] uppercase tracking-wide text-amber-700 dark:text-amber-400 font-semibold">Belum Membaca</div>
+            <div class="text-xl font-bold text-amber-800 dark:text-amber-300 font-mono">{{ $unreadCount }} <span class="text-xs text-amber-600 dark:text-amber-400">Pegawai</span></div>
         </div>
-        <div class="rounded-xl border border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/10 p-4 space-y-1 shadow-sm transition-colors">
-            <div class="text-[11px] uppercase tracking-wider text-blue-700 dark:text-blue-400 font-semibold">Rasio Keterbacaan</div>
-            <div class="text-2xl font-bold text-blue-800 dark:text-blue-300 font-mono">{{ $readPercentage }}%</div>
+        <div class="rounded-2xl border border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/10 p-3.5 space-y-1">
+            <div class="text-[10px] uppercase tracking-wide text-blue-700 dark:text-blue-400 font-semibold">Rasio Keterbacaan</div>
+            <div class="text-xl font-bold text-blue-800 dark:text-blue-300 font-mono">{{ $readPercentage }}%</div>
         </div>
     </div>
 
     <!-- Progress Bar -->
-    <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
-        <div class="bg-gradient-to-r from-blue-500 to-emerald-400 h-2.5 rounded-full transition-all duration-500" style="width: {{ $readPercentage }}%"></div>
+    <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2 overflow-hidden">
+        <div class="bg-brand h-2 rounded-full transition-all duration-500" style="width: {{ $readPercentage }}%"></div>
     </div>
 
     <!-- Detailed Recipients Table -->
     <div class="space-y-3">
-        <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-            Rincian Status Baca Per Pegawai
+        <h3 class="font-display text-base text-slate-900 dark:text-white">
+            Status Baca Per Pegawai
         </h3>
 
-        <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 shadow-sm dark:shadow-xl backdrop-blur transition-colors">
+        <!-- Ponsel: kartu -->
+        <ul class="space-y-2 sm:hidden">
+            @foreach($recipients as $idx => $rec)
+                <li class="flex items-center gap-3 rounded-2xl border {{ $rec->read_at ? 'border-slate-200 dark:border-white/10 bg-white dark:bg-slate-800/60' : 'border-amber-200 dark:border-amber-500/30 bg-amber-50/50 dark:bg-amber-950/10' }} p-3 shadow-card">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold">{{ strtoupper(substr($rec->name, 0, 1)) }}</span>
+                    <div class="min-w-0 flex-1 leading-tight">
+                        <div class="truncate text-[13px] font-bold text-slate-800 dark:text-slate-100">{{ $rec->name }}</div>
+                        <div class="truncate text-[11px] text-slate-500 dark:text-slate-400">{{ $rec->nip ?? '-' }} · {{ $rec->units_list ?? 'Kampus' }}</div>
+                    </div>
+                    <div class="shrink-0 text-right leading-tight">
+                        @if($rec->read_at)
+                            <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-300"><i class="bi bi-check2-all"></i> Dibaca</span>
+                            <div class="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">{{ \Carbon\Carbon::parse($rec->read_at)->translatedFormat('d M, H:i') }}</div>
+                        @else
+                            <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase text-amber-700 dark:text-amber-300"><i class="bi bi-clock"></i> Belum</span>
+                        @endif
+                    </div>
+                </li>
+            @endforeach
+        </ul>
+
+        <!-- Layar lebar: tabel -->
+        <div class="hidden sm:block overflow-x-auto rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-800/60 shadow-card">
             <table class="w-full text-left text-xs border-collapse">
                 <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 uppercase tracking-wider text-[11px] border-b border-slate-200 dark:border-slate-700 font-semibold">
                     <tr>

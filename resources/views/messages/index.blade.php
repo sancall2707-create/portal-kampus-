@@ -76,6 +76,9 @@
                     </div>
 
                     <h3 class="mt-2.5 text-[15px] font-bold leading-snug text-slate-900 dark:text-white">{{ $m->subject }}</h3>
+                    @if($m->isTask())
+                        <span class="mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold {{ $m->task_status === 'done' ? 'bg-emerald-600 text-white' : ($m->task_status ? 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300') }}"><i class="bi bi-list-task"></i>{{ $m->taskLabel() }}</span>
+                    @endif
 
                     <div class="mt-3 flex items-center gap-3 border-t border-slate-100 pt-3 dark:border-white/5">
                         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold">{{ strtoupper(substr($m->sender->name, 0, 1)) }}</span>
@@ -127,6 +130,7 @@
                         </div>
                         <div class="shrink-0 text-right text-[11px] leading-tight">
                             <div class="{{ $b->read_count > 0 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-500 dark:text-slate-400' }}"><i class="bi bi-check2-all"></i> {{ $b->read_count }}/{{ $b->total_recipients }}</div>
+                            @if($b->category === 'instruksi')<div class="text-blue-600 dark:text-blue-300 font-bold"><i class="bi bi-list-task"></i> {{ $b->done_count }}/{{ $b->total_recipients }} selesai</div>@endif
                             <div class="text-slate-500 dark:text-slate-400">{{ $b->created_at->translatedFormat('d M, H:i') }}</div>
                         </div>
                         <i class="bi bi-chevron-right shrink-0 text-slate-400"></i>

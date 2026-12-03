@@ -139,6 +139,7 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/create', [PrivateMessageController::class, 'create'])->name('create');
             Route::post('/', [PrivateMessageController::class, 'store'])->name('store');
             Route::get('/{id}', [PrivateMessageController::class, 'show'])->name('show');
+            Route::post('/{id}/task-status', [PrivateMessageController::class, 'updateTaskStatus'])->name('task-status');
             Route::delete('/{id}', [PrivateMessageController::class, 'destroy'])->name('destroy');
         });
 

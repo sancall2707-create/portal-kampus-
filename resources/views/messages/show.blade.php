@@ -78,6 +78,54 @@
             </div>
         </div>
 
+        <!-- Panel Status Tugas (khusus penerima instruksi) -->
+        @if($user->id === $message->recipient_id && $message->isTask())
+            @php
+                $steps = [
+                    ['key' => 'accepted',    'label' => 'Diterima',   'icon' => 'bi-hand-thumbs-up-fill', 'at' => $message->accepted_at],
+                    ['key' => 'in_progress', 'label' => 'Dikerjakan', 'icon' => 'bi-gear-fill',           'at' => $message->started_at],
+                    ['key' => 'done',        'label' => 'Selesai',    'icon' => 'bi-check-circle-fill',   'at' => $message->completed_at],
+                ];
+                $order = ['accepted' => 1, 'in_progress' => 2, 'done' => 3];
+                $currentIdx = $order[$message->task_status] ?? 0;
+                $nextMap = [
+                    ''            => ['accepted',    'Terima Tugas',   'bi-hand-thumbs-up-fill'],
+                    'accepted'    => ['in_progress', 'Kerjakan Tugas', 'bi-play-fill'],
+                    'in_progress' => ['done',        'Tugas Selesai',  'bi-check2-circle'],
+                ];
+                $next = $nextMap[(string) $message->task_status] ?? null;
+            @endphp
+            <div class="rounded-2xl border border-blue-200 bg-blue-50/60 p-4 space-y-4 dark:border-blue-500/30 dark:bg-blue-950/20">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs uppercase font-bold tracking-wider text-blue-800 dark:text-blue-300"><i class="bi bi-list-task mr-1"></i>Status Tugas</span>
+                    <span class="rounded-full bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-blue-700 dark:bg-slate-800 dark:text-blue-300">{{ $message->taskLabel() }}</span>
+                </div>
+
+                <ol class="grid grid-cols-3 gap-2">
+                    @foreach($steps as $i => $st)
+                        @php $reached = $currentIdx >= $i + 1; @endphp
+                        <li class="rounded-xl border p-2.5 text-center {{ $reached ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-500/40 dark:bg-emerald-500/10' : 'border-slate-200 bg-white dark:border-white/10 dark:bg-slate-800/60' }}">
+                            <i class="bi {{ $st['icon'] }} text-lg {{ $reached ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-300 dark:text-slate-600' }}"></i>
+                            <div class="mt-1 text-[11px] font-bold {{ $reached ? 'text-emerald-800 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400' }}">{{ $st['label'] }}</div>
+                            <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400">{{ $st['at'] ? $st['at']->format('d/m H:i') : '-' }}</div>
+                        </li>
+                    @endforeach
+                </ol>
+
+                @if($next)
+                    <form action="{{ route('messages.task-status', $message->id) }}" method="POST">
+                        @csrf
+                        <input type="hidden" name="status" value="{{ $next[0] }}">
+                        <button type="submit" class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand text-sm font-bold transition active:scale-[.99]">
+                            <i class="bi {{ $next[2] }}"></i><span>{{ $next[1] }}</span>
+                        </button>
+                    </form>
+                @else
+                    <div class="text-center text-xs font-semibold text-emerald-700 dark:text-emerald-400"><i class="bi bi-patch-check-fill mr-1"></i>Tugas telah diselesaikan.</div>
+                @endif
+            </div>
+        @endif
+
         <!-- Recipient's Own Read Acknowledgement Status -->
         @if($user->id === $message->recipient_id)
             <div class="pt-3 border-t border-slate-100 dark:border-white/5 flex flex-col gap-2 sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
@@ -118,7 +166,11 @@
                             </div>
                         </div>
 
-                        <div class="text-right shrink-0">
+                        <div class="text-right shrink-0 space-y-1">
+                            @if($br->isTask())
+                                @php $tc = ['accepted'=>'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300','in_progress'=>'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300','done'=>'bg-emerald-600 text-white'][$br->task_status] ?? 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400'; @endphp
+                                <div><span class="inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-bold {{ $tc }}">{{ $br->taskLabel() }}</span></div>
+                            @endif
                             @if($br->read_at)
                                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-mono">
                                     <i class="bi bi-check2-all"></i>

@@ -152,7 +152,7 @@
 @endauth
 
     <div class="flex min-h-screen flex-col pb-[7rem] lg:pb-0 @auth lg:pl-[18rem] @endauth">
-        <header class="sticky top-0 z-30 border-b border-slate-200/70 bg-slate-50/85 backdrop-blur-xl dark:border-white/5 dark:bg-slate-950/80">
+        <header style="padding-top:max(env(safe-area-inset-top),var(--safe-area-inset-top,0px))" class="sticky top-0 z-30 border-b border-slate-200/70 bg-slate-50/85 backdrop-blur-xl dark:border-white/5 dark:bg-slate-950/80">
             <div class="flex h-[4.25rem] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
                 <div class="min-w-0">
                     @auth

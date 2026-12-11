@@ -682,6 +682,16 @@
                     body: JSON.stringify({token: t.value})
                 }).catch(function () {});
             });
+            PN.addListener('pushNotificationReceived', function (n) {
+                const d = document.createElement('div');
+                d.style.cssText = 'position:fixed;top:12px;left:12px;right:12px;z-index:99999;background:#1e3a8a;color:#fff;padding:12px 14px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:13px';
+                const t = document.createElement('div'); t.style.fontWeight = '700'; t.textContent = n.title || 'SIAP PL';
+                const bd = document.createElement('div'); bd.textContent = n.body || '';
+                d.appendChild(t); d.appendChild(bd);
+                d.onclick = function () { const u = n.data && n.data.url; if (u) window.location.href = u; else d.remove(); };
+                document.body.appendChild(d);
+                setTimeout(function () { d.remove(); }, 6000);
+            });
             PN.addListener('pushNotificationActionPerformed', function (a) {
                 const u = a.notification && a.notification.data && a.notification.data.url;
                 if (u) window.location.href = u;

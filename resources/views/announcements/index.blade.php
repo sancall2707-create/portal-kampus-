@@ -48,6 +48,9 @@
             @php
                 $isRead = isset($readStatus[$item->id]) && $readStatus[$item->id] !== null;
                 $canTrackReceipts = $user->can('announcement.readreceipt.view') || $item->sender_id === $user->id;
+                $canEdit = $item->sender_id === $user->id;
+                $canDelete = in_array($item->id, $deletableIds);
+                $edited = \Carbon\Carbon::parse($item->updated_at)->gt(\Carbon\Carbon::parse($item->created_at)->addSeconds(5));
             @endphp
             <article class="rounded-2xl border {{ $item->is_urgent ? 'bg-rose-50/60 dark:bg-rose-950/20 border-rose-300 dark:border-rose-500/40' : 'bg-white dark:bg-slate-800/60 border-slate-200 dark:border-white/10' }} p-4 sm:p-5 shadow-card">
 
@@ -90,6 +93,10 @@
                     </div>
                 </div>
 
+                @if($edited)
+                    <div class="mt-2 text-[11px] text-slate-500 dark:text-slate-400"><i class="bi bi-pencil"></i> Diedit {{ \Carbon\Carbon::parse($item->updated_at)->translatedFormat('d M H:i') }}</div>
+                @endif
+
                 @if($item->display_until)
                     <div class="mt-2 text-[11px] text-slate-500 dark:text-slate-400"><i class="bi bi-clock-history"></i> Tayang s.d. {{ \Carbon\Carbon::parse($item->display_until)->translatedFormat('d M') }}</div>
                 @endif
@@ -117,6 +124,25 @@
                         </a>
                     @endif
                 </div>
+
+                @if($canEdit || $canDelete)
+                    <div class="mt-2 grid gap-2 {{ ($canEdit && $canDelete) ? 'grid-cols-2' : 'grid-cols-1' }}">
+                        @if($canEdit)
+                            <a href="{{ route('announcements.edit', $item->id) }}" class="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 text-xs font-bold text-blue-700 transition active:scale-[.98] dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
+                                <i class="bi bi-pencil-square"></i> Edit
+                            </a>
+                        @endif
+                        @if($canDelete)
+                            <form action="{{ route('announcements.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Hapus pengumuman ini? Tindakan tidak dapat dibatalkan dari layar ini.')" class="contents">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 text-xs font-bold text-rose-700 transition active:scale-[.98] dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+                                    <i class="bi bi-trash3"></i> Hapus
+                                </button>
+                            </form>
+                        @endif
+                    </div>
+                @endif
             </article>
         @empty
             <div class="text-center py-12 border border-dashed border-slate-300 dark:border-slate-800 rounded-2xl bg-white/40 dark:bg-slate-800/40 p-8 space-y-3">

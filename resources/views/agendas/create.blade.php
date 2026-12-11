@@ -37,7 +37,7 @@
                 Kategori Agenda (AG-01)
             </label>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                @if($user->hasRole(['koordinator', 'kepala_sekolah']))
+                @if($user->hasRole(['koordinator', 'kepala_sekolah', 'guru']))
                     <label class="relative flex items-center min-h-[3.25rem] p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 cursor-pointer hover:border-purple-500 transition select-none">
                         <input type="radio" name="category" value="campus" {{ old('category', 'campus') === 'campus' ? 'checked' : '' }} onchange="toggleCategory(this.value)" class="h-4 w-4 text-purple-600 bg-white dark:bg-slate-950 border-slate-300 dark:border-slate-700 focus:ring-purple-500">
                         <div class="ml-2.5">
@@ -48,7 +48,7 @@
                 @endif
 
                 <label class="relative flex items-center min-h-[3.25rem] p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 cursor-pointer hover:border-blue-500 transition select-none">
-                    <input type="radio" name="category" value="unit" {{ (old('category') === 'unit' || !$user->hasRole(['koordinator', 'kepala_sekolah'])) ? 'checked' : '' }} onchange="toggleCategory(this.value)" class="h-4 w-4 text-blue-600 bg-white dark:bg-slate-950 border-slate-300 dark:border-slate-700 focus:ring-blue-500">
+                    <input type="radio" name="category" value="unit" {{ (old('category') === 'unit' || !$user->hasRole(['koordinator', 'kepala_sekolah', 'guru'])) ? 'checked' : '' }} onchange="toggleCategory(this.value)" class="h-4 w-4 text-blue-600 bg-white dark:bg-slate-950 border-slate-300 dark:border-slate-700 focus:ring-blue-500">
                     <div class="ml-2.5">
                         <div class="text-xs font-bold text-slate-900 dark:text-white">Unit Sekolah</div>
                         <div class="text-[10px] text-slate-600 dark:text-slate-300">Internal unit</div>
@@ -66,7 +66,7 @@
         </div>
 
         <!-- Unit Dropdown (conditional) -->
-        <div id="unitSelectContainer" class="{{ (old('category', $user->hasRole(['koordinator', 'kepala_sekolah']) ? 'campus' : 'unit') === 'unit') ? '' : 'hidden' }}">
+        <div id="unitSelectContainer" class="{{ (old('category', $user->hasRole(['koordinator', 'kepala_sekolah', 'guru']) ? 'campus' : 'unit') === 'unit') ? '' : 'hidden' }}">
             <label for="unit_id" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
                 Pilih Unit Terkait
             </label>
@@ -106,6 +106,7 @@
                     type="datetime-local" 
                     name="start_at" 
                     id="start_at" 
+                    min="{{ now()->format('Y-m-d\TH:i') }}"
                     value="{{ old('start_at') }}" 
                     required 
                     class="w-full h-11 px-4 bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono"
@@ -119,6 +120,7 @@
                     type="datetime-local" 
                     name="end_at" 
                     id="end_at" 
+                    min="{{ now()->format('Y-m-d\TH:i') }}"
                     value="{{ old('end_at') }}" 
                     required 
                     class="w-full h-11 px-4 bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono"

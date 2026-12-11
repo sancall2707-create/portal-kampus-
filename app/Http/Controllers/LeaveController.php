@@ -50,6 +50,34 @@ class LeaveController extends Controller
             $query->where('leave_requests.user_id', $user->id);
         }
 
+        // Arsip: izin yang sudah lewat (tanggal selesai < hari ini) & sudah final
+        // (tidak lagi menunggu persetujuan). Tetap bisa dibuka lewat tab Arsip.
+        $today     = now()->toDateString();
+        $isArchive = $request->boolean('arsip');
+        $monthFilter = $request->get('bulan'); // format YYYY-MM
+        $pendingStatuses = ['pending_unit', 'pending_coordinator'];
+
+        $archiveBase = clone $query;
+        $archiveBase->where('leave_requests.end_date', '<', $today)
+                    ->whereNotIn('leave_requests.status', $pendingStatuses);
+        $archiveCount = (clone $archiveBase)->count('leave_requests.id');
+        $archiveMonths = (clone $archiveBase)
+            ->select(DB::raw('SUBSTR(leave_requests.end_date, 1, 7) as ym'))
+            ->distinct()->orderByDesc('ym')->pluck('ym')->all();
+
+        if ($isArchive) {
+            $query->where('leave_requests.end_date', '<', $today)
+                  ->whereNotIn('leave_requests.status', $pendingStatuses);
+            if ($monthFilter && preg_match('/^\d{4}-\d{2}$/', $monthFilter)) {
+                $query->where('leave_requests.end_date', 'like', $monthFilter . '%');
+            }
+        } else {
+            $query->where(function ($q) use ($today, $pendingStatuses) {
+                $q->where('leave_requests.end_date', '>=', $today)
+                  ->orWhereIn('leave_requests.status', $pendingStatuses);
+            });
+        }
+
         if ($statusFilter !== 'all') {
             $query->where('leave_requests.status', $statusFilter);
         }
@@ -58,7 +86,7 @@ class LeaveController extends Controller
             $query->where('units.code', $unitFilter);
         }
 
-        $leaveRequests = $query->orderByDesc('leave_requests.created_at')->get();
+        $leaveRequests = $query->orderByDesc($isArchive ? 'leave_requests.end_date' : 'leave_requests.created_at')->get();
 
         // Ambil daftar guru pengganti (substitute) untuk perizinan ini
         $leaveIds = $leaveRequests->pluck('id')->toArray();
@@ -79,10 +107,133 @@ class LeaveController extends Controller
             ->where('leave_requests.start_date', '<=', $today)
             ->where('leave_requests.end_date', '>=', $today)
             ->whereNull('leave_requests.deleted_at')
-            ->select('users.name', 'users.nip', 'units.code as unit_code', 'leave_types.name as leave_name', 'leave_requests.reason')
-            ->get();
+            ->select('users.name', 'users.nip', 'units.code as unit_code', 'leave_types.name as leave_name', 'leave_requests.reason');
 
-        return view('leaves.index', compact('leaveRequests', 'substitutes', 'absentToday', 'statusFilter', 'unitFilter', 'user'));
+        // Koordinator & seluruh kepala sekolah melihat ketidakhadiran se-kampus;
+        // pegawai lain (guru, pelaksana, satpam, TU) hanya melihat unitnya sendiri.
+        if (! $user->hasAnyRole(['koordinator', 'kepala_sekolah'])) {
+            $absentToday->whereIn('leave_requests.unit_id', $userUnitIds);
+        }
+        $absentToday = $absentToday->get();
+
+        return view('leaves.index', compact('leaveRequests', 'substitutes', 'absentToday', 'statusFilter', 'unitFilter', 'user', 'isArchive', 'archiveCount', 'archiveMonths', 'monthFilter'));
+    }
+
+    /**
+     * Unduh rekap izin/sakit/cuti (Excel). Hanya koordinator, kepala sekolah, TU.
+     * Kepala sekolah & TU dibatasi ke unitnya sendiri.
+     */
+    public function export(Request $request)
+    {
+        $user = Auth::user();
+        $user->load('units');
+        if (! $user->hasAnyRole(['koordinator', 'kepala_sekolah', 'tata_usaha'])) {
+            abort(403, 'Tidak berhak mengunduh rekap.');
+        }
+        $request->validate([
+            'dari'   => 'nullable|date',
+            'sampai' => 'nullable|date|after_or_equal:dari',
+        ]);
+
+        $from = $request->get('dari') ?: now()->startOfMonth()->toDateString();
+        $to   = $request->get('sampai') ?: now()->endOfMonth()->toDateString();
+
+        $query = DB::table('leave_requests')
+            ->join('users', 'users.id', '=', 'leave_requests.user_id')
+            ->join('units', 'units.id', '=', 'leave_requests.unit_id')
+            ->join('leave_types', 'leave_types.id', '=', 'leave_requests.leave_type_id')
+            ->whereNull('leave_requests.deleted_at')
+            // irisan rentang: mulai <= sampai DAN selesai >= dari
+            ->where('leave_requests.start_date', '<=', $to)
+            ->where('leave_requests.end_date', '>=', $from)
+            ->select(
+                'users.name as nama', 'users.nip', 'users.job_title as jabatan',
+                'units.code as unit_code', 'units.name as unit_name',
+                'leave_types.name as jenis', 'leave_requests.start_date', 'leave_requests.end_date',
+                'leave_requests.total_days', 'leave_requests.reason', 'leave_requests.status',
+                'leave_requests.submitted_at'
+            )
+            ->orderBy('units.code')->orderBy('users.name')->orderBy('leave_requests.start_date');
+
+        if (! $user->hasRole('koordinator')) {
+            $query->whereIn('leave_requests.unit_id', $user->units->pluck('id')->toArray());
+        }
+        if ($request->filled('unit') && $request->unit !== 'all' && $user->hasRole('koordinator')) {
+            $query->where('units.code', $request->unit);
+        }
+        if ($request->filled('status') && $request->status !== 'all') {
+            $query->where('leave_requests.status', $request->status);
+        } else {
+            $query->whereIn('leave_requests.status', ['approved', 'pending_unit', 'pending_coordinator']);
+        }
+        $rows = $query->get();
+
+        $statusLabel = [
+            'pending_unit' => 'Menunggu Kepala', 'pending_coordinator' => 'Menunggu Koordinator',
+            'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan',
+        ];
+
+        $book = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $head = [
+            'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+            'fill' => ['fillType' => 'solid', 'startColor' => ['rgb' => '1E3A8A']],
+        ];
+
+        // Sheet 1: detail
+        $s1 = $book->getActiveSheet();
+        $s1->setTitle('Detail');
+        $s1->fromArray(['No', 'Nama', 'NIP', 'Jabatan', 'Unit', 'Jenis', 'Mulai', 'Selesai', 'Hari', 'Alasan', 'Status', 'Diajukan'], null, 'A1');
+        $r = 2;
+        foreach ($rows as $i => $x) {
+            $s1->setCellValue("A$r", $i + 1);
+            $s1->setCellValue("B$r", $x->nama);
+            $s1->setCellValueExplicit("C$r", (string) $x->nip, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+            $s1->setCellValue("D$r", $x->jabatan);
+            $s1->setCellValue("E$r", $x->unit_code);
+            $s1->setCellValue("F$r", $x->jenis);
+            $s1->setCellValue("G$r", Carbon::parse($x->start_date)->format('d/m/Y'));
+            $s1->setCellValue("H$r", Carbon::parse($x->end_date)->format('d/m/Y'));
+            $s1->setCellValue("I$r", $x->total_days);
+            $s1->setCellValue("J$r", $x->reason);
+            $s1->setCellValue("K$r", $statusLabel[$x->status] ?? $x->status);
+            $s1->setCellValue("L$r", Carbon::parse($x->submitted_at)->format('d/m/Y H:i'));
+            $r++;
+        }
+        $s1->getStyle('A1:L1')->applyFromArray($head);
+        foreach (range('A', 'L') as $c) { $s1->getColumnDimension($c)->setAutoSize(true); }
+        $s1->freezePane('A2');
+
+        // Sheet 2: rekap per pegawai
+        $s2 = $book->createSheet();
+        $s2->setTitle('Rekap per Pegawai');
+        $types = $rows->pluck('jenis')->unique()->values();
+        $s2->fromArray(array_merge(['Nama', 'NIP', 'Unit'], $types->all(), ['Total Hari', 'Jumlah Pengajuan']), null, 'A1');
+        $r = 2;
+        foreach ($rows->groupBy('nip') as $nip => $grp) {
+            $f = $grp->first();
+            $s2->setCellValue("A$r", $f->nama);
+            $s2->setCellValueExplicit("B$r", (string) $nip, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+            $s2->setCellValue("C$r", $f->unit_code);
+            $col = 4;
+            foreach ($types as $t) {
+                $s2->setCellValue([$col++, $r], $grp->where('jenis', $t)->sum('total_days'));
+            }
+            $s2->setCellValue([$col++, $r], $grp->sum('total_days'));
+            $s2->setCellValue([$col, $r], $grp->count());
+            $r++;
+        }
+        $lastCol = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex(3 + $types->count() + 2);
+        $s2->getStyle("A1:{$lastCol}1")->applyFromArray($head);
+        for ($c = 1; $c <= 3 + $types->count() + 2; $c++) {
+            $s2->getColumnDimensionByColumn($c)->setAutoSize(true);
+        }
+        $s2->freezePane('A2');
+        $book->setActiveSheetIndex(0);
+
+        $name = 'rekap-izin-' . $from . '_sd_' . $to . '.xlsx';
+        return response()->streamDownload(function () use ($book) {
+            (new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($book))->save('php://output');
+        }, $name, ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
     }
 
     /**
@@ -123,6 +274,20 @@ class LeaveController extends Controller
             'end_date.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',
             'attachment.max'          => 'Ukuran berkas lampiran maksimal 5 MB.',
         ]);
+
+        // Blokir pengajuan baru bila masih ada surat aktif (diproses/disetujui & belum berakhir). Ditolak/dibatalkan boleh ajukan ulang.
+        $activeLeave = DB::table('leave_requests')
+            ->where('user_id', $user->id)
+            ->whereIn('status', ['pending_unit', 'pending_coordinator', 'approved'])
+            ->whereDate('end_date', '>=', now()->toDateString())
+            ->orderByDesc('end_date')
+            ->first();
+
+        if ($activeLeave) {
+            return back()->withInput()->withErrors([
+                'leave_type_id' => 'Anda masih memiliki pengajuan izin/sakit yang aktif sampai ' . Carbon::parse($activeLeave->end_date)->format('d-m-Y') . '. Pengajuan baru hanya bisa dilakukan setelah berakhir atau jika pengajuan ditolak.',
+            ]);
+        }
 
         $start = Carbon::parse($validated['start_date']);
         $end   = Carbon::parse($validated['end_date']);
@@ -461,5 +626,49 @@ class LeaveController extends Controller
             ]);
 
         return back()->with('success', 'Anda telah mengonfirmasi penerimaan tugas guru pengganti (inval).');
+    }
+
+    /**
+     * Pejabat pemberi keputusan mengubah catatannya sendiri pada langkah approval.
+     */
+    public function updateApprovalNote(Request $request, $id)
+    {
+        $user = Auth::user();
+        $approval = DB::table('approvals')->where('id', $id)->where('approvable_type', 'leave_requests')->first();
+
+        abort_unless($approval && $approval->approver_id === $user->id, 403);
+
+        $data = $request->validate(['note' => ['nullable', 'string', 'max:500']]);
+        DB::table('approvals')->where('id', $id)->update(['note' => $data['note'] ?? null, 'updated_at' => now()]);
+
+        return back()->with('success', 'Catatan berhasil diperbarui.');
+    }
+
+    /**
+     * Buka lampiran izin lewat route terotorisasi (berkas privat, bukan link publik).
+     * Boleh: pemohon, koordinator, kepala sekolah unit terkait.
+     */
+    public function attachment($id)
+    {
+        $user = Auth::user();
+        $user->load('units');
+
+        $leave = DB::table('leave_requests')->where('id', $id)->whereNull('deleted_at')->first();
+        abort_unless($leave, 404);
+
+        $allowed = $leave->user_id === $user->id
+            || $user->hasRole('koordinator')
+            || ($user->hasRole('kepala_sekolah') && in_array($leave->unit_id, $user->units->pluck('id')->toArray()));
+        abort_unless($allowed, 403);
+
+        $att = DB::table('attachments')
+            ->where('attachable_type', 'leave_requests')
+            ->where('attachable_id', $id)
+            ->first();
+        abort_unless($att && Storage::disk($att->disk ?: 'public')->exists($att->path), 404, 'Berkas tidak ditemukan.');
+
+        return Storage::disk($att->disk ?: 'public')->response($att->path, $att->original_name, [
+            'Content-Type' => $att->mime ?: 'application/octet-stream',
+        ]);
     }
 }

@@ -52,7 +52,20 @@
                 ['route' => 'admin.delegations', 'pattern' => 'admin.delegations', 'icon' => 'bi-person-fill-up', 'label' => 'Delegasi Wewenang'],
                 ['route' => 'admin.audit', 'pattern' => 'admin.audit', 'icon' => 'bi-shield-check', 'label' => 'Jejak Audit'],
                 ['route' => 'admin.master', 'pattern' => 'admin.master', 'icon' => 'bi-diagram-3-fill', 'label' => 'Data Induk'],
+                ['route' => 'facility-admin.index', 'pattern' => 'facility-admin.*', 'icon' => 'bi-buildings', 'label' => 'Kelola Tempat & Kendaraan'],
             ];
+        }
+
+        // Satpam & pelaksana: scan e-tiket gerbang
+        if ($portalUser->hasRole('satpam_pelaksana')) {
+            $navGroups['Operasional'][] = ['route' => 'gate.scan', 'pattern' => 'gate.*', 'icon' => 'bi-qr-code-scan', 'label' => 'Scan E-Tiket'];
+        }
+
+        // Kepala sekolah: kelola akun pegawai unitnya
+        if ($portalUser->hasRole('kepala_sekolah')) {
+            $navGroups['Pimpinan'] = array_merge($navGroups['Pimpinan'] ?? [], [
+                ['route' => 'unit-accounts.index', 'pattern' => 'unit-accounts.*', 'icon' => 'bi-person-plus', 'label' => 'Akun Unit'],
+            ]);
         }
 
         // Tab bawah (ponsel). Menu membuka drawer berisi seluruh navigasi.
@@ -83,16 +96,14 @@
         </div>
 
         <div class="mx-4 mt-4 rounded-2xl border border-white/10 bg-white/5 px-3 py-3">
-            <div class="flex items-center gap-3">
-                <span class="bg-brand grid h-11 w-11 shrink-0 place-items-center rounded-full text-sm font-bold uppercase">
-                    {{ mb_substr($portalUser->name, 0, 2) }}
-                </span>
+            <a href="{{ route('profile.edit') }}" onclick="closeNavDrawer()" class="flex items-center gap-3" title="Profil saya">
+                @include('partials.avatar', ['u' => $portalUser, 'size' => 'h-11 w-11 text-sm'])
                 <span class="min-w-0">
                     <span class="block truncate text-sm font-semibold text-white">{{ $portalUser->name }}</span>
                     <span class="block truncate font-mono text-[11px] text-slate-400">{{ $portalUser->nip ?? $portalUser->email }}</span>
                     <span class="mt-1 inline-flex rounded-full bg-blue-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-blue-200">{{ $portalRole }}</span>
                 </span>
-            </div>
+            </a>
         </div>
 
         <nav class="portal-scroll mt-3 flex-1 space-y-4 overflow-y-auto px-3 pb-4">
@@ -145,10 +156,8 @@
             <div class="flex h-[4.25rem] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
                 <div class="min-w-0">
                     @auth
-                        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 lg:hidden">
-                            <span class="bg-brand grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-bold uppercase">
-                                {{ mb_substr($portalUser->name, 0, 2) }}
-                            </span>
+                        <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 lg:hidden">
+                            @include('partials.avatar', ['u' => $portalUser, 'size' => 'h-10 w-10 text-sm'])
                             <span class="min-w-0">
                                 <span class="block truncate text-[11px] text-slate-600 dark:text-slate-400">{{ $portalUnits }}</span>
                                 <span class="block truncate text-[15px] font-bold leading-tight text-slate-900 dark:text-white">{{ explode(' ', trim($portalUser->name))[0] }}</span>

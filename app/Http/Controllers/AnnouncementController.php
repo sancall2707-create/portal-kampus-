@@ -71,8 +71,13 @@ class AnnouncementController extends Controller
         $canCreateCampus = $user->can('announcement.create.campus');
         $canCreateUnit   = $user->can('announcement.create.unit');
 
+        $deletableIds = $announcements
+            ->filter(fn ($a) => $this->canDeleteAnnouncement($user, $a))
+            ->pluck('id')
+            ->all();
+
         return view('announcements.index', compact(
-            'announcements', 'readStatus', 'filter', 'canCreateCampus', 'canCreateUnit', 'user'
+            'announcements', 'readStatus', 'filter', 'canCreateCampus', 'canCreateUnit', 'user', 'deletableIds'
         ));
     }
 
@@ -195,6 +200,120 @@ class AnnouncementController extends Controller
 
         return redirect()->route('announcements.index')
             ->with('success', 'Siaran pengumuman berhasil dikirimkan ke seluruh target penerima.');
+    }
+
+    /**
+     * Ambil pengumuman yang boleh diedit (hanya pembuatnya).
+     */
+    private function editableAnnouncement($id)
+    {
+        $user = Auth::user();
+        $announcement = DB::table('announcements')->where('id', $id)->whereNull('deleted_at')->first();
+
+        if (!$announcement) {
+            abort(404, 'Pengumuman tidak ditemukan.');
+        }
+
+        if ($announcement->sender_id !== $user->id) {
+            abort(403, 'Hanya pembuat pengumuman yang dapat mengedit pengumuman ini.');
+        }
+
+        return $announcement;
+    }
+
+    /**
+     * Koordinator: semua. Kepala sekolah: pengumuman unit miliknya atau buatannya sendiri.
+     */
+    private function canDeleteAnnouncement($user, $announcement): bool
+    {
+        if ($user->hasRole('koordinator') || $announcement->sender_id === $user->id) {
+            return true;
+        }
+
+        if ($user->hasRole('kepala_sekolah') && $announcement->scope === 'unit') {
+            $user->loadMissing('units');
+            return in_array($announcement->unit_id, $user->units->pluck('id')->toArray());
+        }
+
+        return false;
+    }
+
+    /**
+     * Hapus pengumuman (soft delete).
+     */
+    public function destroy($id)
+    {
+        $user = Auth::user();
+        $announcement = DB::table('announcements')->where('id', $id)->whereNull('deleted_at')->first();
+
+        if (!$announcement) {
+            abort(404, 'Pengumuman tidak ditemukan.');
+        }
+
+        if (!$this->canDeleteAnnouncement($user, $announcement)) {
+            abort(403, 'Anda tidak memiliki hak menghapus pengumuman ini.');
+        }
+
+        DB::table('announcements')->where('id', $id)->update([
+            'deleted_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return redirect()->route('announcements.index')
+            ->with('success', 'Pengumuman berhasil dihapus.');
+    }
+
+    /**
+     * Form edit pengumuman.
+     */
+    public function edit($id)
+    {
+        $announcement = $this->editableAnnouncement($id);
+        $user = Auth::user();
+        $unit = $announcement->unit_id ? DB::table('units')->where('id', $announcement->unit_id)->first() : null;
+        $maxChars = DB::table('app_settings')->where('setting_key', 'broadcast_max_chars')->value('setting_value') ?? 100;
+
+        $currentDays = null;
+        if ($announcement->display_until) {
+            $currentDays = \Carbon\Carbon::parse($announcement->publish_at)
+                ->diffInDays(\Carbon\Carbon::parse($announcement->display_until));
+        }
+
+        return view('announcements.edit', compact('announcement', 'unit', 'maxChars', 'currentDays', 'user'));
+    }
+
+    /**
+     * Simpan perubahan pengumuman. Target (scope/unit) tidak dapat diubah.
+     */
+    public function update(Request $request, $id)
+    {
+        $announcement = $this->editableAnnouncement($id);
+
+        $maxChars = (int) (DB::table('app_settings')->where('setting_key', 'broadcast_max_chars')->value('setting_value') ?? 100);
+
+        $validated = $request->validate([
+            'category'      => ['required', 'in:new,reminder'],
+            'body'          => ['required', 'string', "max:{$maxChars}"],
+            'is_urgent'     => ['nullable', 'boolean'],
+            'display_days'  => ['nullable', 'integer', 'min:1', 'max:30'],
+        ], [
+            'body.max' => "Isi pengumuman tidak boleh lebih dari {$maxChars} karakter sesuai aturan sistem.",
+        ]);
+
+        $displayUntil = !empty($validated['display_days'])
+            ? \Carbon\Carbon::parse($announcement->publish_at)->addDays((int) $validated['display_days'])
+            : null;
+
+        DB::table('announcements')->where('id', $id)->update([
+            'category'      => $validated['category'],
+            'body'          => $validated['body'],
+            'is_urgent'     => $request->boolean('is_urgent'),
+            'display_until' => $displayUntil,
+            'updated_at'    => now(),
+        ]);
+
+        return redirect()->route('announcements.index')
+            ->with('success', 'Pengumuman berhasil diperbarui.');
     }
 
     /**

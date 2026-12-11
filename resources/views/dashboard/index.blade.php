@@ -27,6 +27,37 @@
         </form>
     @endcan
 
+    {{-- Ulang tahun hari ini (semua pegawai) --}}
+    @if($birthdayToday->isNotEmpty())
+        <section class="rounded-[1.75rem] bg-gradient-to-br from-amber-200 via-amber-300 to-yellow-400 p-4 text-amber-950 shadow-lg shadow-amber-500/25 dark:from-amber-400 dark:via-amber-500 dark:to-yellow-600 sm:p-5">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-amber-900/80">
+                <i class="bi bi-balloon-heart-fill text-base"></i> Ulang tahun hari ini
+            </div>
+            <ul class="mt-3 space-y-2.5">
+                @foreach($birthdayToday as $b)
+                    @php $age = now()->year - $b->birth_date->year; @endphp
+                    <li class="flex items-center gap-3 rounded-2xl bg-white/40 p-3">
+                        @include('partials.avatar', ['u' => $b, 'size' => 'h-10 w-10 text-sm'])
+                        <span class="min-w-0 flex-1">
+                            <b class="block truncate text-sm">{{ $b->name }}@if($b->id === $user->id) (Anda)@endif</b>
+                            <small class="block truncate text-xs text-amber-900/80">
+                                {{ $b->units->pluck('code')->implode(' & ') ?: 'Kampus' }} · {{ $age }} tahun
+                            </small>
+                        </span>
+                        <i class="bi bi-cake2-fill text-lg text-amber-900/80"></i>
+                    </li>
+                @endforeach
+            </ul>
+            <p class="mt-3 text-xs text-amber-900/80">
+                @if($birthdayToday->contains('id', $user->id))
+                    Selamat ulang tahun! Semoga sehat dan bahagia selalu.
+                @else
+                    Jangan lupa ucapkan selamat.
+                @endif
+            </p>
+        </section>
+    @endif
+
     {{-- Sapaan + kartu perhatian --}}
     <section class="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div class="bg-brand shadow-brand relative overflow-hidden rounded-[1.75rem] p-5 sm:p-6">
@@ -83,6 +114,25 @@
             </div>
         </dl>
     </section>
+
+    @if($user->hasAnyRole(['koordinator', 'kepala_sekolah']))
+        <a href="{{ route('leaves.index') }}" class="portal-card block p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-3">
+                <h3 class="flex items-center gap-1.5 text-[13px] font-bold text-slate-900 dark:text-white">
+                    <i class="bi bi-person-x-fill text-rose-500"></i><span>Tidak hadir hari ini (seluruh kampus)</span>
+                </h3>
+                <span class="shrink-0 rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">{{ $campusAbsent->count() }} pegawai</span>
+            </div>
+            @forelse($campusAbsent as $ab)
+                <div class="mt-2 flex items-center justify-between gap-2 text-xs">
+                    <span class="truncate font-semibold text-slate-800 dark:text-slate-100">{{ $ab->name }}</span>
+                    <span class="shrink-0 text-[11px] text-slate-500 dark:text-slate-400">{{ $ab->unit_code }} · {{ $ab->leave_name }}</span>
+                </div>
+            @empty
+                <p class="mt-2 text-xs italic text-slate-500 dark:text-slate-400">Seluruh pegawai hadir hari ini.</p>
+            @endforelse
+        </a>
+    @endif
 
     {{-- Akses cepat --}}
     <section>
@@ -145,17 +195,25 @@
     </section>
 
     {{-- Pengumuman terbaru --}}
-    <section>
-        <div class="mb-1 flex items-center justify-between">
-            <h2 class="font-display text-base text-slate-900 dark:text-white">Pengumuman terbaru</h2>
-            <a href="{{ route('announcements.index') }}" class="inline-flex h-9 items-center px-2 text-xs font-semibold text-blue-700 dark:text-blue-300">Semua</a>
+    <section class="overflow-hidden rounded-[1.375rem] border border-blue-200 bg-white shadow-lg shadow-blue-900/10 dark:border-blue-400/30 dark:bg-slate-900 dark:shadow-none">
+        <div class="bg-brand flex items-center justify-between gap-3 px-4 py-3.5">
+            <div class="flex items-center gap-2.5">
+                <span class="grid h-9 w-9 place-items-center rounded-xl bg-white/20 text-lg"><i class="bi bi-megaphone-fill"></i></span>
+                <div>
+                    <h2 class="font-display text-base font-extrabold leading-tight">Pengumuman terbaru</h2>
+                    @if($latestAnnouncements->count())
+                        <p class="text-[11px] text-white/80">{{ $latestAnnouncements->count() }} pengumuman aktif</p>
+                    @endif
+                </div>
+            </div>
+            <a href="{{ route('announcements.index') }}" class="inline-flex h-9 items-center gap-1 rounded-full bg-white/20 px-3 text-xs font-bold transition active:scale-95">Semua <i class="bi bi-chevron-right text-[10px]"></i></a>
         </div>
-        <ul class="portal-card feed-divide overflow-hidden">
+        <ul class="divide-y divide-slate-100 dark:divide-white/10">
             @forelse($latestAnnouncements as $ann)
                 @php $isUnread = ! in_array($ann->id, $readAnnouncementIds); @endphp
                 <li>
-                    <a href="{{ route('announcements.index') }}" class="flex items-start gap-3 px-4 py-4 transition active:bg-slate-50 dark:active:bg-white/5">
-                        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-[0.875rem] {{ $ann->is_urgent ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300' : 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300' }}">
+                    <a href="{{ route('announcements.index') }}" class="flex items-start gap-3 border-l-4 px-4 py-4 transition active:bg-slate-50 dark:active:bg-white/5 {{ $ann->is_urgent ? 'border-rose-600 bg-rose-50 dark:border-rose-400 dark:bg-rose-500/10' : 'border-blue-600 dark:border-blue-400' }}">
+                        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-lg {{ $ann->is_urgent ? 'bg-rose-600 text-white dark:bg-rose-500' : 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300' }}">
                             <i class="bi {{ $ann->is_urgent ? 'bi-exclamation-triangle-fill' : 'bi-megaphone' }}"></i>
                         </span>
                         <div class="min-w-0 flex-1">
@@ -164,13 +222,13 @@
                                     {{ $ann->scope === 'campus' ? 'Kampus' : 'Unit '.($ann->unit_code ?? '-') }}
                                 </span>
                                 @if($ann->is_urgent)
-                                    <span class="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">Mendesak</span>
+                                    <span class="rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white dark:bg-rose-500">Mendesak</span>
                                 @endif
                                 @if($isUnread)
-                                    <span class="rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white dark:bg-rose-500">Baru</span>
+                                    <span class="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-900">Baru</span>
                                 @endif
                             </div>
-                            <p class="mt-1.5 text-sm font-semibold leading-snug text-slate-900 dark:text-slate-100">{{ $ann->body }}</p>
+                            <p class="mt-1.5 text-[15px] font-bold leading-snug text-slate-900 dark:text-white">{{ $ann->body }}</p>
                             <p class="mt-1 text-[11.5px] text-slate-600 dark:text-slate-400">{{ $ann->sender_name }} · {{ \Carbon\Carbon::parse($ann->publish_at)->diffForHumans() }}</p>
                         </div>
                     </a>

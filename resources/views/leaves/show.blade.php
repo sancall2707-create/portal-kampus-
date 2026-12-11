@@ -79,7 +79,7 @@
         @if($attachment)
             <div class="space-y-1.5">
                 <div class="{{ $caption }}">Lampiran Berkas Pendukung</div>
-                <a href="{{ asset('storage/' . $attachment->path) }}" target="_blank" class="inline-flex min-h-[2.75rem] max-w-full items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-blue-600 transition dark:border-white/10 dark:bg-slate-800 dark:text-blue-300">
+                <a href="{{ route('leaves.attachment', $leave->id) }}" target="_blank" class="inline-flex min-h-[2.75rem] max-w-full items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-blue-600 transition dark:border-white/10 dark:bg-slate-800 dark:text-blue-300">
                     <i class="bi bi-paperclip shrink-0 text-sm"></i>
                     <span class="min-w-0 truncate">{{ $attachment->original_name }}</span>
                     <i class="bi bi-box-arrow-up-right shrink-0 text-[10px] text-slate-500 dark:text-slate-400"></i>
@@ -164,6 +164,17 @@
                         </div>
                         @if($ap->note)
                             <div class="mt-1 text-[11px] italic text-slate-600 dark:text-slate-300">Catatan: "{{ $ap->note }}"</div>
+                        @endif
+                        @if($ap->approver_id === $user->id && $ap->status !== 'pending')
+                            <details class="mt-1">
+                                <summary class="cursor-pointer text-[11px] font-semibold text-blue-700 dark:text-blue-300"><i class="bi bi-pencil-square mr-1"></i>Edit catatan</summary>
+                                <form action="{{ route('leaves.approval_note', $ap->id) }}" method="POST" class="mt-2 flex gap-2">
+                                    @csrf
+                                    @method('PUT')
+                                    <input type="text" name="note" maxlength="500" value="{{ $ap->note }}" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-white/10 dark:bg-slate-800 dark:text-white">
+                                    <button type="submit" class="rounded-xl bg-brand px-3 text-xs font-bold">Simpan</button>
+                                </form>
+                            </details>
                         @endif
                     </div>
                 </div>

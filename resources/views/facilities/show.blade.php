@@ -54,10 +54,14 @@
                     <p class="text-xs leading-relaxed text-slate-300">Tunjukkan QR ini kepada Satpam di gerbang kampus.</p>
                 </div>
                 <div class="shrink-0 rounded-xl bg-white p-2 shadow-md">
-                    <div class="flex h-20 w-20 flex-col items-center justify-center rounded-lg bg-slate-900 p-1.5 text-white sm:h-24 sm:w-24">
-                        <i class="bi bi-qr-code text-3xl text-emerald-400 sm:text-4xl"></i>
-                        <span class="mt-0.5 text-[10px] text-slate-300">{{ substr($booking->booking_code, 0, 8) }}</span>
-                    </div>
+                    @php
+                        $qrSvg = (new \BaconQrCode\Writer(new \BaconQrCode\Renderer\ImageRenderer(
+                            new \BaconQrCode\Renderer\RendererStyle\RendererStyle(160, 1),
+                            new \BaconQrCode\Renderer\Image\SvgImageBackEnd()
+                        )))->writeString($booking->eticket_token ?: $booking->booking_code);
+                    @endphp
+                    <div class="h-24 w-24 sm:h-28 sm:w-28 [&>svg]:h-full [&>svg]:w-full">{!! preg_replace('/^<\?xml[^>]*\?>\s*/', '', $qrSvg) !!}</div>
+                    <span class="mt-0.5 block text-center text-[10px] font-semibold text-slate-700">{{ substr($booking->booking_code, 0, 12) }}</span>
                 </div>
             </div>
 

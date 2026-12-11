@@ -42,7 +42,7 @@
             <select name="facility_id" id="facility_id" required onchange="handleFacilityChange(this)" class="{{ $field }}">
                 <option value="">-- Pilih Fasilitas Kampus --</option>
                 @foreach($facilities as $f)
-                    <option value="{{ $f->id }}" data-category="{{ strtolower($f->category_name) }}" {{ (old('facility_id', $selectedFacilityId) == $f->id) ? 'selected' : '' }}>
+                    <option value="{{ $f->id }}" data-category="{{ strtolower($f->category_name) }}" data-capacity="{{ $f->capacity }}" {{ (old('facility_id', $selectedFacilityId) == $f->id) ? 'selected' : '' }}>
                         [{{ strtoupper($f->category_name) }}] {{ $f->name }} (Kapasitas: {{ $f->capacity ? "~{$f->capacity} orang" : '-' }})
                     </option>
                 @endforeach
@@ -98,7 +98,9 @@
         <!-- 6. Peserta -->
         <div>
             <label for="participants" class="{{ $label }}">Estimasi Jumlah Peserta (Orang)</label>
-            <input type="number" name="participants" id="participants" value="{{ old('participants') }}" placeholder="Contoh: 80" inputmode="numeric" class="{{ $field }}">
+            <input type="number" name="participants" id="participants" value="{{ old('participants') }}" placeholder="Contoh: 80" inputmode="numeric" min="1" oninput="checkCapacity()" class="{{ $field }}">
+            <p id="capacityWarn" class="mt-1.5 hidden rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"></p>
+            @error('participants')<p class="mt-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">{{ $message }}</p>@enderror
         </div>
 
         <!-- 7. Tujuan -->
@@ -155,7 +157,22 @@
 </div>
 
 <script>
+    function checkCapacity() {
+        const sel = document.getElementById('facility_id');
+        const inp = document.getElementById('participants');
+        const warn = document.getElementById('capacityWarn');
+        const btn = document.querySelector('form button[type=submit]');
+        const opt = sel && sel.options[sel.selectedIndex];
+        const cap = opt ? parseInt(opt.getAttribute('data-capacity') || '0', 10) : 0;
+        const n = parseInt(inp.value || '0', 10);
+        const over = cap > 0 && n > cap;
+        warn.classList.toggle('hidden', !over);
+        if (over) warn.textContent = 'Tidak bisa mengajukan: peserta (' + n + ') melebihi kapasitas ' + cap + ' orang. Kurangi peserta atau pilih fasilitas lain.';
+        if (btn) { btn.disabled = over; btn.classList.toggle('opacity-50', over); }
+    }
+
     function handleFacilityChange(select) {
+        checkCapacity();
         const selected = select.options[select.selectedIndex];
         const category = selected ? selected.getAttribute('data-category') : '';
         const vSec = document.getElementById('vehicleSection');
@@ -192,6 +209,7 @@
     document.addEventListener('DOMContentLoaded', () => {
         const sel = document.getElementById('facility_id');
         if (sel) handleFacilityChange(sel);
+        checkCapacity();
     });
 </script>
 @endsection

@@ -159,6 +159,7 @@ class AdminController extends Controller
             ->select(
                 'users.id', 'users.nip', 'users.name', 'users.email', 'users.user_type',
                 'users.job_title', 'users.staff_category', 'users.status', 'users.last_login_at',
+                'users.phone_wa', 'users.birth_date',
                 DB::raw('GROUP_CONCAT(DISTINCT roles.name SEPARATOR ", ") as role_names'),
                 DB::raw('GROUP_CONCAT(DISTINCT units.code ORDER BY units.sort_order SEPARATOR " & ") as unit_codes'),
                 DB::raw('MAX(user_units.position) as unit_position')
@@ -188,7 +189,8 @@ class AdminController extends Controller
         $users = $query
             ->groupBy(
                 'users.id', 'users.nip', 'users.name', 'users.email', 'users.user_type',
-                'users.job_title', 'users.staff_category', 'users.status', 'users.last_login_at'
+                'users.job_title', 'users.staff_category', 'users.status', 'users.last_login_at',
+                'users.phone_wa', 'users.birth_date'
             )
             ->orderBy('users.nip')
             ->paginate(20)
@@ -214,14 +216,16 @@ class AdminController extends Controller
             'name'           => ['required', 'string', 'max:150'],
             'email'          => ['nullable', 'email', 'max:150', 'unique:users,email'],
             'password'       => ['required', 'string', 'min:8'],
-            'role'           => ['required', 'exists:roles,name'],
+            'role'           => ['required', 'exists:roles,name', 'not_in:koordinator'],
             'unit_ids'       => ['required', 'array', 'min:1'],
             'unit_ids.*'     => ['exists:units,id'],
             'job_title'      => ['nullable', 'string', 'max:120'],
             'staff_category' => ['required', 'in:pimpinan,guru,tata_usaha,satpam,pelaksana'],
             'position'       => ['required', 'in:kepala_sekolah,wakil_kepala,guru,tata_usaha,satpam,pelaksana'],
             'phone_wa'       => ['nullable', 'string', 'max:25'],
+            'birth_date'     => ['nullable', 'date', 'before:today', 'after:1930-01-01'],
         ], [
+            'role.not_in'      => 'Peran koordinator tidak dapat diberikan lewat form.',
             'nip.unique'       => 'NIP tersebut sudah terdaftar pada akun lain.',
             'password.min'     => 'Kata sandi minimal 8 karakter.',
             'unit_ids.required' => 'Pilih minimal satu unit penempatan.',
@@ -238,6 +242,7 @@ class AdminController extends Controller
                 'job_title'      => $validated['job_title'] ?? null,
                 'staff_category' => $validated['staff_category'],
                 'phone_wa'       => $validated['phone_wa'] ?? null,
+                'birth_date'     => $validated['birth_date'] ?? null,
                 'status'         => 'active',
             ]);
 
@@ -271,20 +276,29 @@ class AdminController extends Controller
 
         $target = User::findOrFail($id);
 
+        // Peran sistem koordinator terkunci: tidak dapat diubah lewat form
+        $isLockedCoordinator = $target->hasRole('koordinator');
+        if ($isLockedCoordinator) {
+            $request->merge(['role' => 'koordinator']);
+        }
+
         $validated = $request->validate([
             'name'           => ['required', 'string', 'max:150'],
             'nip'            => ['required', 'string', 'max:30', Rule::unique('users', 'nip')->ignore($target->id)],
             'email'          => ['nullable', 'email', 'max:150', Rule::unique('users', 'email')->ignore($target->id)],
-            'role'           => ['required', 'exists:roles,name'],
+            'role'           => $isLockedCoordinator
+                ? ['required', 'in:koordinator']
+                : ['required', 'exists:roles,name', 'not_in:koordinator'],
             'unit_ids'       => ['required', 'array', 'min:1'],
             'unit_ids.*'     => ['exists:units,id'],
             'job_title'      => ['nullable', 'string', 'max:120'],
             'staff_category' => ['required', 'in:pimpinan,guru,tata_usaha,satpam,pelaksana'],
             'position'       => ['required', 'in:kepala_sekolah,wakil_kepala,guru,tata_usaha,satpam,pelaksana'],
             'phone_wa'       => ['nullable', 'string', 'max:25'],
+            'birth_date'     => ['nullable', 'date', 'before:today', 'after:1930-01-01'],
         ]);
 
-        DB::transaction(function () use ($target, $validated) {
+        DB::transaction(function () use ($target, $validated, $isLockedCoordinator) {
             $target->update([
                 'name'           => $validated['name'],
                 'nip'            => $validated['nip'],
@@ -292,9 +306,12 @@ class AdminController extends Controller
                 'job_title'      => $validated['job_title'] ?? null,
                 'staff_category' => $validated['staff_category'],
                 'phone_wa'       => $validated['phone_wa'] ?? null,
+                'birth_date'     => $validated['birth_date'] ?? null,
             ]);
 
-            $target->syncRoles([$validated['role']]);
+            if (! $isLockedCoordinator) {
+                $target->syncRoles([$validated['role']]);
+            }
 
             // Tutup penempatan lama lalu catat penempatan baru (mutasi terdokumentasi)
             $now = now();
@@ -370,6 +387,10 @@ class AdminController extends Controller
         $this->authorizeAdmin('user.manage');
 
         $target = User::findOrFail($id);
+
+        if ($target->hasRole('koordinator')) {
+            return back()->with('error', 'Akun koordinator terkunci dan tidak dapat dinonaktifkan.');
+        }
 
         if ((int) $target->id === (int) Auth::id()) {
             return back()->with('error', 'Anda tidak dapat menonaktifkan akun Anda sendiri.');

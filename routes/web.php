@@ -191,6 +191,7 @@ Route::middleware(['auth'])->group(function () {
         Route::prefix('push')->name('push.')->group(function () {
             Route::get('/key', [PushNotificationController::class, 'getKey'])->name('key');
             Route::post('/subscribe', [PushNotificationController::class, 'subscribe'])->name('subscribe');
+            Route::post('/fcm', [PushNotificationController::class, 'registerFcm'])->name('fcm');
             Route::post('/unsubscribe', [PushNotificationController::class, 'unsubscribe'])->name('unsubscribe');
             Route::post('/test', [PushNotificationController::class, 'sendTest'])->name('test');
         });

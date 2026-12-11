@@ -600,6 +600,32 @@
             }
         }
 
+
+        // Push native (FCM) saat berjalan di dalam APK Capacitor
+        (function () {
+            const cap = window.Capacitor;
+            if (!cap || !cap.isNativePlatform || !cap.isNativePlatform()) return;
+            const PN = cap.Plugins && cap.Plugins.PushNotifications;
+            if (!PN) return;
+            @auth
+            const csrf = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            PN.addListener('registration', function (t) {
+                fetch('{{ route("push.fcm") }}', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json'},
+                    body: JSON.stringify({token: t.value})
+                }).catch(function () {});
+            });
+            PN.addListener('pushNotificationActionPerformed', function (a) {
+                const u = a.notification && a.notification.data && a.notification.data.url;
+                if (u) window.location.href = u;
+            });
+            PN.requestPermissions().then(function (r) {
+                if (r.receive === 'granted') PN.register();
+            });
+            @endauth
+        })();
+
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/sw.js').then(() => {

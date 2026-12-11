@@ -420,7 +420,39 @@
             return outputArray;
         }
 
+        function nativePush() {
+            const cap = window.Capacitor;
+            if (!cap || !cap.isNativePlatform || !cap.isNativePlatform()) return null;
+            return (cap.Plugins && cap.Plugins.PushNotifications) || null;
+        }
+
         async function checkNotificationStatus() {
+            const nPN = nativePush();
+            if (nPN) {
+                const nb = document.getElementById('pushStatusBadge');
+                const nd = document.getElementById('pushStatusDescription');
+                const ndot = document.getElementById('pushHeaderDot');
+                const ntag = document.getElementById('drawerPushTag');
+                let st = 'prompt';
+                try { st = (await nPN.checkPermissions()).receive; } catch (e) {}
+                if (st === 'granted') {
+                    if (nb) { nb.textContent = 'Aktif & Terhubung'; nb.className = 'rounded-full border border-emerald-200 bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-emerald-800'; }
+                    if (nd) nd.textContent = 'Aplikasi siap menerima notifikasi instan dari kampus.';
+                    if (ndot) ndot.classList.remove('hidden');
+                    if (ntag) ntag.textContent = 'Aktif';
+                } else if (st === 'denied') {
+                    if (nb) { nb.textContent = 'Diblokir'; nb.className = 'rounded-full border border-rose-200 bg-rose-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-rose-800'; }
+                    if (nd) nd.textContent = 'Izin notifikasi ditolak. Buka Setelan Android > Aplikasi > SIAP PL > Notifikasi, lalu izinkan.';
+                    if (ndot) ndot.classList.add('hidden');
+                } else {
+                    if (nb) { nb.textContent = 'Belum Aktif'; nb.className = 'rounded-full border border-amber-200 bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-amber-800'; }
+                    if (nd) nd.textContent = 'Ketuk tombol di bawah untuk mengaktifkan notifikasi di aplikasi ini.';
+                    if (ndot) ndot.classList.add('hidden');
+                }
+                const nbtn = document.getElementById('btnSubscribePush');
+                if (nbtn) nbtn.disabled = false;
+                return;
+            }
             const badge = document.getElementById('pushStatusBadge');
             const desc = document.getElementById('pushStatusDescription');
             const dot = document.getElementById('pushHeaderDot');
@@ -473,6 +505,35 @@
             const feedback = document.getElementById('pushFeedbackBox');
             const btn = document.getElementById('btnSubscribePush');
             if (feedback) feedback.classList.add('hidden');
+
+            const nPN = nativePush();
+            if (nPN) {
+                try {
+                    if (btn) btn.disabled = true;
+                    const r = await nPN.requestPermissions();
+                    if (r.receive === 'granted') {
+                        await nPN.register();
+                    }
+                    if (feedback) {
+                        const ok = r.receive === 'granted';
+                        feedback.className = ok
+                            ? 'flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800'
+                            : 'flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700';
+                        feedback.innerHTML = ok ? '<i class="bi bi-check-circle-fill"></i><span>Perangkat terdaftar untuk notifikasi.</span>' : '<i class="bi bi-x-circle-fill"></i><span>Izin notifikasi ditolak.</span>';
+                        feedback.classList.remove('hidden');
+                    }
+                    checkNotificationStatus();
+                } catch (err) {
+                    if (feedback) {
+                        feedback.className = 'flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700';
+                        feedback.innerHTML = '<span>Gagal mendaftarkan notifikasi: ' + (err.message || err) + '</span>';
+                        feedback.classList.remove('hidden');
+                    }
+                } finally {
+                    if (btn) btn.disabled = false;
+                }
+                return;
+            }
 
             if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
                 alert('Browser ini tidak mendukung Push Notification.');
@@ -545,7 +606,12 @@
 
             try {
                 if (btn) btn.disabled = true;
-                if (Notification.permission !== 'granted') {
+                const isNative = !!nativePush();
+                if (isNative) {
+                    if ((await nativePush().checkPermissions()).receive !== 'granted') {
+                        await handleSubscribePush();
+                    }
+                } else if (Notification.permission !== 'granted') {
                     await handleSubscribePush();
                 }
 
@@ -573,7 +639,7 @@
                         feedback.classList.remove('hidden');
                     }
                 } else {
-                    if (Notification.permission === 'granted') {
+                    if (!isNative && Notification.permission === 'granted') {
                         const reg = await navigator.serviceWorker.ready;
                         reg.showNotification('SIAP PL Deltamas (Lokal)', {
                             body: 'Notifikasi instan aktif di browser smartphone Anda.',
@@ -622,9 +688,12 @@
             });
             PN.requestPermissions().then(function (r) {
                 if (r.receive === 'granted') PN.register();
+                if (typeof checkNotificationStatus === 'function') checkNotificationStatus();
             });
             @endauth
         })();
+
+        window.addEventListener('load', () => { if (nativePush()) checkNotificationStatus(); });
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {

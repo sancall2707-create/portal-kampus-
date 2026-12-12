@@ -703,6 +703,89 @@
             @endauth
         })();
 
+        // Alarm darurat panic button: sirine + layar merah sampai dikonfirmasi
+        @auth
+        (function () {
+            let ctx = null, osc = null, sirenTimer = null, vibTimer = null, showing = null;
+            const csrf = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+            function startSiren() {
+                try {
+                    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+                    if (ctx.state === 'suspended') ctx.resume();
+                    osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth'; gain.gain.value = 0.9;
+                    osc.frequency.value = 640;
+                    osc.connect(gain); gain.connect(ctx.destination); osc.start();
+                    let hi = false;
+                    sirenTimer = setInterval(function () {
+                        hi = !hi; osc.frequency.setValueAtTime(hi ? 960 : 640, ctx.currentTime);
+                    }, 450);
+                } catch (e) {}
+                if (navigator.vibrate) { navigator.vibrate([600, 200, 600, 200, 600]); vibTimer = setInterval(function () { navigator.vibrate([600, 200, 600, 200, 600]); }, 2500); }
+            }
+            function stopSiren() {
+                try { if (osc) { osc.stop(); osc.disconnect(); } } catch (e) {}
+                osc = null; clearInterval(sirenTimer); clearInterval(vibTimer);
+                if (navigator.vibrate) navigator.vibrate(0);
+            }
+            function hideAlarm() {
+                stopSiren(); showing = null;
+                ['panicOverlay', 'panicStyle'].forEach(function (i) { const e = document.getElementById(i); if (e) e.remove(); });
+            }
+            function showAlarm(a) {
+                if (showing === a.id) return;
+                hideAlarm();
+                showing = a.id;
+                const d = document.createElement('div');
+                d.id = 'panicOverlay';
+                d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff;background:#b91c1c;animation:panicFlash .7s infinite alternate';
+                const st = document.createElement('style');
+                st.id = 'panicStyle';
+                st.textContent = '@@keyframes panicFlash{from{background:#7f1d1d}to{background:#ef4444}}';
+                document.head.appendChild(st);
+                const mk = function (css, txt) { const e = document.createElement('div'); e.style.cssText = css; e.textContent = txt; return e; };
+                d.appendChild(mk('font-size:64px;line-height:1', '\u26A0'));
+                d.appendChild(mk('font-size:26px;font-weight:900;letter-spacing:.05em', 'DARURAT - PANIC BUTTON'));
+                d.appendChild(mk('font-size:18px;font-weight:700', (a.trigger_name || '') + ' meminta bantuan'));
+                d.appendChild(mk('font-size:14px;opacity:.95', 'Lokasi: ' + (a.location_text || '-')));
+                d.appendChild(mk('font-size:13px;opacity:.9', a.note || ''));
+                const b = document.createElement('button');
+                b.style.cssText = 'margin-top:12px;padding:16px 28px;border:0;border-radius:16px;background:#fff;color:#b91c1c;font-size:17px;font-weight:900';
+                b.textContent = 'KONFIRMASI - SAYA MENERIMA';
+                b.onclick = function () {
+                    b.disabled = true;
+                    fetch('/operational/panic/' + a.id + '/ack', { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }, credentials: 'same-origin' })
+                        .then(function () { hideAlarm(); poll(); })
+                        .catch(function () { b.disabled = false; });
+                };
+                d.appendChild(b);
+                document.body.appendChild(d);
+                startSiren();
+            }
+            function poll() {
+                fetch('/operational/panic/active', { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (j) {
+                        if (!j) return;
+                        if (j.alerts && j.alerts.length) showAlarm(j.alerts[0]); else if (showing) hideAlarm();
+                    }).catch(function () {});
+            }
+            poll();
+            setInterval(poll, 5000);
+            document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
+            document.addEventListener('click', function () { if (ctx && ctx.state === 'suspended') ctx.resume(); }, { once: true });
+
+            const PN = nativePush();
+            if (PN) {
+                if (PN.createChannel) PN.createChannel({ id: 'panic_alarm', name: 'Alarm Darurat', description: 'Panic button', importance: 5, visibility: 1, vibration: true, lights: true }).catch(function () {});
+                PN.addListener('pushNotificationReceived', function () { poll(); });
+                PN.addListener('pushNotificationActionPerformed', function () { poll(); });
+            }
+        })();
+        @endauth
+
         window.addEventListener('load', () => { if (nativePush()) checkNotificationStatus(); });
 
         if ('serviceWorker' in navigator) {

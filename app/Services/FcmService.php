@@ -64,8 +64,17 @@ class FcmService
                     'title' => (string) ($payload['title'] ?? 'SIAP PL'),
                     'body' => (string) ($payload['body'] ?? ''),
                 ],
-                'data' => ['url' => (string) ($payload['url'] ?? '')],
-                'android' => ['priority' => 'HIGH'],
+                'data' => [
+                    'url' => (string) ($payload['url'] ?? ''),
+                    'urgent' => !empty($payload['urgent']) ? '1' : '0',
+                    'alert_id' => (string) ($payload['alert_id'] ?? ''),
+                ],
+                'android' => array_filter([
+                    'priority' => 'HIGH',
+                    'notification' => !empty($payload['urgent'])
+                        ? ['channel_id' => 'panic_alarm', 'sound' => 'default', 'notification_priority' => 'PRIORITY_MAX', 'visibility' => 'PUBLIC', 'sticky' => true]
+                        : null,
+                ]),
             ]]
         );
 

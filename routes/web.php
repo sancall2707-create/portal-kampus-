@@ -118,6 +118,8 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/tasks/{id}/complete', [OperationalController::class, 'completeTask'])->name('complete_task');
             Route::post('/tickets', [OperationalController::class, 'storeTicket'])->name('store_ticket');
             Route::post('/panic', [OperationalController::class, 'triggerPanic'])->name('panic');
+            Route::get('/panic/active', [OperationalController::class, 'panicActive'])->name('panic_active');
+            Route::post('/panic/{id}/ack', [OperationalController::class, 'panicAck'])->name('panic_ack');
             Route::post('/guests', [OperationalController::class, 'storeGuest'])->name('store_guest');
         });
 

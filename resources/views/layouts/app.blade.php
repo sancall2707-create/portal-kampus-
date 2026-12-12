@@ -732,6 +732,7 @@
             }
             function hideAlarm() {
                 stopSiren(); showing = null;
+                try { const PA = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PanicAlarm; if (PA) PA.stop(); } catch (e) {}
                 ['panicOverlay', 'panicStyle'].forEach(function (i) { const e = document.getElementById(i); if (e) e.remove(); });
             }
             function showAlarm(a) {
@@ -769,7 +770,7 @@
                     .then(function (r) { return r.ok ? r.json() : null; })
                     .then(function (j) {
                         if (!j) return;
-                        if (j.alerts && j.alerts.length) showAlarm(j.alerts[0]); else if (showing) hideAlarm();
+                        if (j.alerts && j.alerts.length) showAlarm(j.alerts[0]); else { if (showing) hideAlarm(); else { try { const PA = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PanicAlarm; if (PA) PA.stop(); } catch (e) {} } }
                     }).catch(function () {});
             }
             poll();

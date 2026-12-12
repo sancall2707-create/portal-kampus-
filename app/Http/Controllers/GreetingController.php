@@ -57,22 +57,27 @@ class GreetingController extends Controller
 
         $all = $query->orderByDesc('announcements.is_urgent')->orderByDesc('announcements.publish_at')->get();
 
+        // Pengumuman penting tampil dulu (terpisah dari sapaan), sisanya dikelompokkan
+        $urgent = $all->where('is_urgent', true)->take(5);
+        $all = $all->where('is_urgent', false)->values()->merge($urgent)->unique('id')->values();
+        $rest = $all->where('is_urgent', false);
+
         // Kelompokkan: kampus dulu, lalu per unit
         $groups = [];
-        $campus = $all->where('scope', 'campus')->take(4);
+        $campus = $rest->where('scope', 'campus')->take(4);
         if ($campus->isNotEmpty()) {
             $groups['Seluruh Kampus'] = $campus;
         }
         $units = DB::table('units')->where('is_active', true)->orderBy('sort_order')->get();
         foreach ($units as $u) {
-            $rows = $all->where('scope', 'unit')->where('unit_id', $u->id)->take(4);
+            $rows = $rest->where('scope', 'unit')->where('unit_id', $u->id)->take(4);
             if ($rows->isNotEmpty()) {
                 $groups['Unit ' . $u->code] = $rows;
             }
         }
 
         // Tidak ada yang ditampilkan: langsung ke beranda
-        if (! $greeting && empty($groups)) {
+        if (! $greeting && empty($groups) && $urgent->isEmpty()) {
             request()->session()->put('splash_seen', true);
 
             return redirect()->route('dashboard');
@@ -83,6 +88,7 @@ class GreetingController extends Controller
             'highlights' => $highlights,
             'author' => $author,
             'groups' => $groups,
+            'urgent' => $urgent,
             'announcementIds' => $all->pluck('id')->all(),
             'user' => $user,
         ]);
@@ -124,7 +130,7 @@ class GreetingController extends Controller
      */
     public function create()
     {
-        abort_unless(Auth::user()->can('greeting.manage'), 403);
+        abort_unless(Auth::user()->hasRole('koordinator') && Auth::user()->can('greeting.manage'), 403);
 
         return view('greetings.create');
     }
@@ -132,7 +138,7 @@ class GreetingController extends Controller
     public function store(Request $request)
     {
         $user = Auth::user();
-        abort_unless($user->can('greeting.manage'), 403);
+        abort_unless($user->hasRole('koordinator') && $user->can('greeting.manage'), 403);
 
         $data = $request->validate([
             'title' => ['required', 'string', 'max:150'],

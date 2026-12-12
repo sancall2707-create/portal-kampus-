@@ -96,6 +96,29 @@
                 </div>
             @endif
 
+            @if($urgent->isNotEmpty() || ! empty($groups))
+                <div class="flex items-center gap-3 pt-2">
+                    <span class="h-px flex-1 bg-slate-200 dark:bg-white/10"></span>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Pengumuman</span>
+                    <span class="h-px flex-1 bg-slate-200 dark:bg-white/10"></span>
+                </div>
+            @endif
+
+            @if($urgent->isNotEmpty())
+                <section class="space-y-2">
+                    <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-rose-700 dark:text-rose-300">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <span>Pengumuman Penting</span>
+                    </span>
+                    @foreach($urgent as $a)
+                        <div class="rounded-xl border border-rose-200 bg-rose-50 p-3.5 dark:border-rose-500/30 dark:bg-rose-500/10">
+                            <p class="text-[13px] leading-relaxed text-slate-800 dark:text-slate-100">{{ $a->body }}</p>
+                            <p class="mt-1.5 text-[10px] text-slate-500 dark:text-slate-400">{{ $a->unit_code ? 'Unit '.$a->unit_code : 'Seluruh Kampus' }} · {{ $a->sender_name }} · {{ \Carbon\Carbon::parse($a->publish_at)->diffForHumans() }}</p>
+                        </div>
+                    @endforeach
+                </section>
+            @endif
+
             @foreach($groups as $label => $rows)
                 <section class="space-y-2">
                     <div class="flex items-center justify-between gap-2">
@@ -117,9 +140,9 @@
                 </section>
             @endforeach
 
-            @can('greeting.manage')
+            @if(auth()->user()->hasRole('koordinator') && auth()->user()->can('greeting.manage'))
                 <a href="{{ route('greeting.create') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 dark:text-blue-300"><i class="bi bi-pencil-square"></i> Buat / ganti sapaan</a>
-            @endcan
+            @endif
 
             <form action="{{ route('greeting.acknowledge') }}" method="POST" class="pt-1">
                 @csrf

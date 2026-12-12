@@ -25,7 +25,7 @@
 
 
     <!-- Segmented tabs -->
-    <div class="grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1 text-xs dark:bg-slate-800/70">
+    <div class="grid {{ $isCoordinator ? 'grid-cols-3' : 'grid-cols-2' }} gap-1 rounded-2xl bg-slate-100 p-1 text-xs dark:bg-slate-800/70">
         <a href="{{ route('messages.index', ['tab' => 'inbox']) }}"
            class="inline-flex h-10 items-center justify-center gap-2 rounded-xl font-bold transition {{ $tab === 'inbox' ? 'bg-white text-blue-700 shadow-sm dark:bg-slate-700 dark:text-white' : 'text-slate-500 dark:text-slate-400' }}">
             <i class="bi bi-inbox-fill"></i>
@@ -40,6 +40,13 @@
             <span>Terkirim</span>
             <span class="text-[10px] text-slate-400">({{ count($sentBatches) }})</span>
         </a>
+        @if($isCoordinator)
+        <a href="{{ route('messages.index', ['tab' => 'all']) }}"
+           class="inline-flex h-10 items-center justify-center gap-2 rounded-xl font-bold transition {{ $tab === 'all' ? 'bg-white text-blue-700 shadow-sm dark:bg-slate-700 dark:text-white' : 'text-slate-500 dark:text-slate-400' }}">
+            <i class="bi bi-eye-fill"></i>
+            <span>Semua</span>
+        </a>
+        @endif
     </div>
 
     @php
@@ -98,6 +105,38 @@
                     <i class="bi bi-chat-left-dots text-4xl"></i>
                     <div class="text-xs font-semibold">Tidak ada pesan masuk pada kotak ini.</div>
                 </div>
+            @endforelse
+        </div>
+
+    @elseif($tab === 'all' && $isCoordinator)
+        <!-- TAB SEMUA PESAN (pemantauan koordinator, baca saja) -->
+        <div class="space-y-3">
+            @forelse($allBatches as $b)
+                @php
+                    $badgeClass = $categoryBadges[$b->category] ?? $categoryBadges['arahan'];
+                    $recNames = $b->recipients->pluck('name')->toArray();
+                    $displayRec = count($recNames) > 2 ? $recNames[0] . ', ' . $recNames[1] . ', dan ' . (count($recNames) - 2) . ' lainnya' : implode(', ', $recNames);
+                @endphp
+                <a href="{{ route('messages.show', $b->id) }}" class="block rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-800/60 p-4 shadow-card transition active:scale-[.99]">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide {{ $badgeClass }}">{{ $b->category }}</span>
+                        <span class="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400"><i class="bi bi-people-fill text-[10px]"></i> {{ $b->total_recipients }} penerima</span>
+                    </div>
+                    <h3 class="mt-2.5 text-[15px] font-bold leading-snug text-slate-900 dark:text-white">{{ $b->subject }}</h3>
+                    <div class="mt-3 flex items-center gap-3 border-t border-slate-100 pt-3 dark:border-white/5">
+                        <div class="min-w-0 flex-1 leading-tight">
+                            <div class="truncate text-[11px] text-slate-500 dark:text-slate-400">Dari: <span class="font-bold text-slate-800 dark:text-slate-100">{{ $b->sender->name ?? '-' }}</span></div>
+                            <div class="truncate text-[11px] text-slate-500 dark:text-slate-400">Kepada: <span class="font-bold text-slate-800 dark:text-slate-100">{{ $displayRec }}</span></div>
+                        </div>
+                        <div class="shrink-0 text-right text-[11px] leading-tight">
+                            <div class="{{ $b->read_count > 0 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-500 dark:text-slate-400' }}"><i class="bi bi-check2-all"></i> {{ $b->read_count }}/{{ $b->total_recipients }}</div>
+                            <div class="text-slate-500 dark:text-slate-400">{{ $b->created_at->translatedFormat('d M, H:i') }}</div>
+                        </div>
+                        <i class="bi bi-chevron-right shrink-0 text-slate-400"></i>
+                    </div>
+                </a>
+            @empty
+                <div class="p-12 text-center rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 text-xs font-semibold">Belum ada pesan.</div>
             @endforelse
         </div>
 

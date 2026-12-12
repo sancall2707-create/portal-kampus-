@@ -5,6 +5,13 @@
 @section('content')
 <div class="w-full max-w-2xl px-4 pt-5 pb-8 sm:px-6 sm:pt-8 lg:px-8 space-y-5">
 
+    @if(auth()->user()->hasRole('koordinator'))
+        <div class="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 text-center text-xs font-bold dark:border-white/10 dark:bg-slate-900/60">
+            <span class="rounded-lg bg-white py-2 text-blue-700 shadow-sm dark:bg-slate-700 dark:text-white">Pengumuman</span>
+            <a href="{{ route('greeting.create') }}" class="rounded-lg py-2 text-slate-600 dark:text-slate-300">Sapaan Koordinator</a>
+        </div>
+    @endif
+
     <div class="space-y-1.5">
         <a href="{{ route('announcements.index') }}" class="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-600 transition dark:border-white/10 dark:bg-slate-800 dark:text-slate-300 mb-3">
             <i class="bi bi-arrow-left"></i>

@@ -170,6 +170,13 @@ class FacilityController extends Controller
             ]);
         }
 
+        // Peserta tidak boleh melebihi kapasitas fasilitas
+        if ($facility->capacity && isset($validated['participants']) && (int) $validated['participants'] > (int) $facility->capacity) {
+            return back()->withInput()->withErrors([
+                'participants' => "Tidak dapat mengajukan: jumlah peserta ({$validated['participants']}) melebihi kapasitas {$facility->name} yaitu {$facility->capacity} orang. Kurangi peserta atau pilih fasilitas lain.",
+            ]);
+        }
+
         if ($user->user_type === 'external' && $facility->visibility !== 'public') {
             abort(403, 'Fasilitas ini hanya diperuntukkan bagi kalangan internal sekolah.');
         }

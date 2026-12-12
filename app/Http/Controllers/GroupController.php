@@ -78,8 +78,15 @@ class GroupController extends Controller
         $pendingCount = DB::table('groups')
             ->where('status', 'pending')
             ->whereNull('deleted_at')
-            ->when(! $user->hasPermissionTo('group.supervise'), function ($q) use ($userUnitIds) {
-                $q->whereIn('unit_id', $userUnitIds);
+            ->where(function ($q) use ($user, $userUnitIds) {
+                // Hitung hanya yang memang boleh divalidasi pengguna ini
+                if ($user->hasRole('kepala_sekolah')) {
+                    $q->whereNull('unit_id')->orWhereIn('unit_id', $userUnitIds);
+                } elseif ($user->hasRole('koordinator')) {
+                    $q->whereNull('unit_id');
+                } else {
+                    $q->whereRaw('1 = 0');
+                }
             })
             ->count();
 
@@ -99,7 +106,7 @@ class GroupController extends Controller
 
     /**
      * Ajukan pembentukan grup kepanitiaan baru (GR-01).
-     * Guru/TU mengajukan, status awal 'pending' menunggu validasi Kepala Unit.
+     * Guru/TU mengajukan, status awal 'pending' menunggu validasi Kepala Sekolah unit terkait.
      */
     public function store(Request $request)
     {
@@ -193,7 +200,7 @@ class GroupController extends Controller
 
         $message = $isAutoApproved
             ? "Grup \"{$validated['name']}\" berhasil dibuat dan langsung aktif."
-            : "Pengajuan grup \"{$validated['name']}\" terkirim dan menunggu validasi Kepala Unit.";
+            : "Pengajuan grup \"{$validated['name']}\" terkirim dan menunggu validasi Kepala Sekolah unit terkait.";
 
         return redirect()->route('groups.index')->with('success', $message);
     }
@@ -248,7 +255,7 @@ class GroupController extends Controller
             ->leftJoin('units as mu', 'mu.id', '=', 'user_units.unit_id')
             ->select(
                 'group_members.id as membership_id',
-                'group_members.member_role',
+                'group_members.member_role', 'group_members.can_post',
                 'group_members.created_at as joined_at',
                 'users.id as user_id',
                 'users.name',
@@ -258,7 +265,7 @@ class GroupController extends Controller
             )
             ->where('group_members.group_id', $id)
             ->groupBy(
-                'group_members.id', 'group_members.member_role', 'group_members.created_at',
+                'group_members.id', 'group_members.member_role', 'group_members.can_post', 'group_members.created_at',
                 'users.id', 'users.name', 'users.nip', 'users.job_title'
             )
             ->orderByRaw("FIELD(group_members.member_role, 'admin', 'member')")
@@ -290,12 +297,201 @@ class GroupController extends Controller
         }
 
         $canManage = ($myRole === 'admin' && $group->status === 'active') || $isSupervisor;
-        $canReview = $group->status === 'pending' && ($isSupervisor || $isUnitHead)
-            && $user->hasPermissionTo('group.approve');
+        $canReview = $group->status === 'pending' && $this->canReviewGroup($user, $group);
+
+        // Pesan grup: pengirim = pengaju grup + maks. 3 penunjukan pengaju
+        $isOwner = (int) $group->requested_by === (int) $user->id;
+        $canPost = $group->status === 'active' && $this->canPostToGroup($user, $group);
+        $posterCount = DB::table('group_members')
+            ->where('group_id', $id)->where('can_post', true)->count();
+        $messages = DB::table('group_messages')
+            ->join('users', 'users.id', '=', 'group_messages.sender_id')
+            ->where('group_messages.group_id', $id)
+            ->select('group_messages.*', 'users.name as sender_name')
+            ->orderByDesc('group_messages.id')
+            ->limit(100)
+            ->get()
+            ->reverse()
+            ->values();
+        $maxPosters = self::MAX_POSTERS;
 
         return view('groups.show', compact(
-            'group', 'members', 'candidates', 'myRole', 'canManage', 'canReview', 'user'
+            'group', 'members', 'candidates', 'myRole', 'canManage', 'canReview', 'user',
+            'isOwner', 'canPost', 'posterCount', 'messages', 'maxPosters'
         ));
+    }
+
+    public const MAX_POSTERS = 3;
+
+    private function canPostToGroup($user, $group): bool
+    {
+        if ((int) $group->requested_by === (int) $user->id) {
+            return true;
+        }
+
+        return DB::table('group_members')
+            ->where('group_id', $group->id)
+            ->where('user_id', $user->id)
+            ->where('can_post', true)
+            ->exists();
+    }
+
+    /**
+     * Kirim pesan ke grup — hanya pengaju grup dan penunjukannya.
+     */
+    public function postMessage(Request $request, $id)
+    {
+        $user = Auth::user();
+        $validated = $request->validate([
+            'body' => ['required', 'string', 'max:2000'],
+        ], [
+            'body.required' => 'Isi pesan tidak boleh kosong.',
+        ]);
+
+        $group = DB::table('groups')->where('id', $id)->whereNull('deleted_at')->first();
+        if (! $group) {
+            abort(404, 'Grup tidak ditemukan.');
+        }
+        if ($group->status !== 'active') {
+            return back()->with('error', 'Pesan hanya dapat dikirim pada grup aktif.');
+        }
+        if (! $this->canPostToGroup($user, $group)) {
+            abort(403, 'Hanya pengaju grup dan pengirim yang ditunjuk yang dapat mengirim pesan.');
+        }
+
+        $now = now();
+        DB::table('group_messages')->insert([
+            'group_id'   => $id,
+            'sender_id'  => $user->id,
+            'body'       => $validated['body'],
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        $recipientIds = DB::table('group_members')
+            ->where('group_id', $id)
+            ->where('user_id', '!=', $user->id)
+            ->pluck('user_id');
+        foreach ($recipientIds as $uid) {
+            $this->pushTo(
+                $uid,
+                "Pesan grup: {$group->name}",
+                \Illuminate\Support\Str::limit("{$user->name}: {$validated['body']}", 120),
+                route('groups.show', $id)
+            );
+        }
+
+        return redirect()->route('groups.show', $id)->with('success', 'Pesan terkirim ke grup.');
+    }
+
+    /**
+     * Ambil pesan + grup, pastikan pengguna masih berhak kirim pesan.
+     * Edit: hanya pesan milik sendiri. Hapus: semua yang berhak kirim boleh hapus pesan siapa pun.
+     */
+    private function resolveMessageForChange($id, $messageId, bool $allowOwnerOverride): array
+    {
+        $user = Auth::user();
+
+        $group = DB::table('groups')->where('id', $id)->whereNull('deleted_at')->first();
+        if (! $group) {
+            abort(404, 'Grup tidak ditemukan.');
+        }
+
+        $message = DB::table('group_messages')
+            ->where('id', $messageId)->where('group_id', $id)->first();
+        if (! $message) {
+            abort(404, 'Pesan tidak ditemukan.');
+        }
+
+        if (! $this->canPostToGroup($user, $group)) {
+            abort(403, 'Hanya pengaju grup dan pengirim yang ditunjuk yang dapat mengubah pesan.');
+        }
+
+        // Hapus: semua yang berhak kirim boleh hapus pesan siapa pun. Edit: hanya pesan sendiri.
+        $isMine = (int) $message->sender_id === (int) $user->id;
+        if (! $isMine && ! $allowOwnerOverride) {
+            abort(403, 'Anda hanya dapat mengubah pesan milik sendiri.');
+        }
+
+        return [$group, $message];
+    }
+
+    public function updateMessage(Request $request, $id, $messageId)
+    {
+        $validated = $request->validate([
+            'body' => ['required', 'string', 'max:2000'],
+        ], [
+            'body.required' => 'Isi pesan tidak boleh kosong.',
+        ]);
+
+        [, $message] = $this->resolveMessageForChange($id, $messageId, false);
+
+        if (trim($validated['body']) !== trim($message->body)) {
+            DB::table('group_messages')->where('id', $messageId)->update([
+                'body'       => $validated['body'],
+                'edited_at'  => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        return redirect()->route('groups.show', $id)->with('success', 'Pesan diperbarui.');
+    }
+
+    public function deleteMessage($id, $messageId)
+    {
+        $this->resolveMessageForChange($id, $messageId, true);
+
+        DB::table('group_messages')->where('id', $messageId)->delete();
+
+        return redirect()->route('groups.show', $id)->with('success', 'Pesan dihapus.');
+    }
+
+    /**
+     * Tunjuk / cabut hak kirim pesan — hanya pengaju grup, maks. 3 penunjukan.
+     */
+    public function togglePoster($id, $membershipId)
+    {
+        $user = Auth::user();
+
+        $group = DB::table('groups')->where('id', $id)->whereNull('deleted_at')->first();
+        if (! $group) {
+            abort(404, 'Grup tidak ditemukan.');
+        }
+        if ((int) $group->requested_by !== (int) $user->id) {
+            abort(403, 'Hanya pengaju grup yang dapat menunjuk pengirim pesan.');
+        }
+
+        $membership = DB::table('group_members')
+            ->where('id', $membershipId)->where('group_id', $id)->first();
+        if (! $membership) {
+            abort(404, 'Keanggotaan tidak ditemukan.');
+        }
+        if ((int) $membership->user_id === (int) $group->requested_by) {
+            return back()->with('error', 'Pengaju grup otomatis dapat mengirim pesan.');
+        }
+
+        if ($membership->can_post) {
+            DB::table('group_members')->where('id', $membershipId)
+                ->update(['can_post' => false, 'updated_at' => now()]);
+            return back()->with('success', 'Hak kirim pesan dicabut.');
+        }
+
+        $count = DB::table('group_members')
+            ->where('group_id', $id)->where('can_post', true)->count();
+        if ($count >= self::MAX_POSTERS) {
+            return back()->with('error', 'Penunjukan pengirim pesan sudah penuh (maks. ' . self::MAX_POSTERS . '). Cabut salah satu dulu.');
+        }
+
+        DB::table('group_members')->where('id', $membershipId)
+            ->update(['can_post' => true, 'updated_at' => now()]);
+        $this->pushTo(
+            $membership->user_id,
+            'Ditunjuk Pengirim Pesan',
+            "Anda ditunjuk dapat mengirim pesan di grup \"{$group->name}\".",
+            route('groups.show', $id)
+        );
+
+        return back()->with('success', 'Pengirim pesan ditunjuk.');
     }
 
     /**
@@ -326,12 +522,11 @@ class GroupController extends Controller
             return back()->with('error', 'Pengajuan grup ini sudah pernah diproses.');
         }
 
-        // Kepala unit hanya boleh memvalidasi grup di unitnya; koordinator bebas
-        if (! $user->hasPermissionTo('group.supervise')) {
-            $inScope = is_null($group->unit_id) || $user->units->pluck('id')->contains($group->unit_id);
-            if (! $inScope) {
-                abort(403, 'Grup ini berada di luar cakupan unit Anda.');
-            }
+        // Grup skala unit: hanya Kepala Sekolah unit tersebut yang boleh memvalidasi
+        // (koordinator tidak ikut memvalidasi). Grup skala kampus (unit_id null) tetap
+        // bisa divalidasi kepala sekolah / koordinator.
+        if (! $this->canReviewGroup($user, $group)) {
+            abort(403, 'Hanya Kepala Sekolah unit terkait yang dapat memvalidasi pengajuan grup ini.');
         }
 
         $approved = $validated['decision'] === 'approve';
@@ -485,6 +680,24 @@ class GroupController extends Controller
     }
 
     /**
+     * Wewenang validasi: grup unit hanya oleh kepala sekolah unit itu;
+     * grup kampus (unit_id null) oleh kepala sekolah / koordinator.
+     */
+    private function canReviewGroup($user, $group): bool
+    {
+        if (! $user->hasPermissionTo('group.approve')) {
+            return false;
+        }
+
+        if (is_null($group->unit_id)) {
+            return $user->hasAnyRole(['kepala_sekolah', 'koordinator']);
+        }
+
+        return $user->hasRole('kepala_sekolah')
+            && $user->units->pluck('id')->contains($group->unit_id);
+    }
+
+    /**
      * Kirim notifikasi push ke para validator pengajuan grup.
      */
     private function notifyApprovers($unitId, string $groupName, string $requesterName): void
@@ -501,12 +714,10 @@ class GroupController extends Controller
                          ->where('user_units.unit_id', '=', $unitId)
                          ->whereNull('user_units.end_date');
                 });
-                $q->where(function ($sub) {
-                    $sub->whereNotNull('user_units.id')
-                        ->orWhere('roles.name', 'koordinator');
-                });
+                // Grup unit: hanya kepala sekolah unit tsb
+                $q->whereNotNull('user_units.id');
             })
-            ->whereIn('roles.name', ['kepala_sekolah', 'koordinator'])
+            ->whereIn('roles.name', $unitId ? ['kepala_sekolah'] : ['kepala_sekolah', 'koordinator'])
             ->where('users.status', 'active')
             ->whereNull('users.deleted_at')
             ->distinct()

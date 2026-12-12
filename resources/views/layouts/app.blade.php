@@ -52,7 +52,20 @@
                 ['route' => 'admin.delegations', 'pattern' => 'admin.delegations', 'icon' => 'bi-person-fill-up', 'label' => 'Delegasi Wewenang'],
                 ['route' => 'admin.audit', 'pattern' => 'admin.audit', 'icon' => 'bi-shield-check', 'label' => 'Jejak Audit'],
                 ['route' => 'admin.master', 'pattern' => 'admin.master', 'icon' => 'bi-diagram-3-fill', 'label' => 'Data Induk'],
+                ['route' => 'facility-admin.index', 'pattern' => 'facility-admin.*', 'icon' => 'bi-buildings', 'label' => 'Kelola Tempat & Kendaraan'],
             ];
+        }
+
+        // Satpam & pelaksana: scan e-tiket gerbang
+        if ($portalUser->hasRole('satpam_pelaksana')) {
+            $navGroups['Operasional'][] = ['route' => 'gate.scan', 'pattern' => 'gate.*', 'icon' => 'bi-qr-code-scan', 'label' => 'Scan E-Tiket'];
+        }
+
+        // Kepala sekolah: kelola akun pegawai unitnya
+        if ($portalUser->hasRole('kepala_sekolah')) {
+            $navGroups['Pimpinan'] = array_merge($navGroups['Pimpinan'] ?? [], [
+                ['route' => 'unit-accounts.index', 'pattern' => 'unit-accounts.*', 'icon' => 'bi-person-plus', 'label' => 'Akun Unit'],
+            ]);
         }
 
         // Tab bawah (ponsel). Menu membuka drawer berisi seluruh navigasi.
@@ -83,16 +96,14 @@
         </div>
 
         <div class="mx-4 mt-4 rounded-2xl border border-white/10 bg-white/5 px-3 py-3">
-            <div class="flex items-center gap-3">
-                <span class="bg-brand grid h-11 w-11 shrink-0 place-items-center rounded-full text-sm font-bold uppercase">
-                    {{ mb_substr($portalUser->name, 0, 2) }}
-                </span>
+            <a href="{{ route('profile.edit') }}" onclick="closeNavDrawer()" class="flex items-center gap-3" title="Profil saya">
+                @include('partials.avatar', ['u' => $portalUser, 'size' => 'h-11 w-11 text-sm'])
                 <span class="min-w-0">
                     <span class="block truncate text-sm font-semibold text-white">{{ $portalUser->name }}</span>
                     <span class="block truncate font-mono text-[11px] text-slate-400">{{ $portalUser->nip ?? $portalUser->email }}</span>
                     <span class="mt-1 inline-flex rounded-full bg-blue-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-blue-200">{{ $portalRole }}</span>
                 </span>
-            </div>
+            </a>
         </div>
 
         <nav class="portal-scroll mt-3 flex-1 space-y-4 overflow-y-auto px-3 pb-4">
@@ -141,14 +152,12 @@
 @endauth
 
     <div class="flex min-h-screen flex-col pb-[7rem] lg:pb-0 @auth lg:pl-[18rem] @endauth">
-        <header class="sticky top-0 z-30 border-b border-slate-200/70 bg-slate-50/85 backdrop-blur-xl dark:border-white/5 dark:bg-slate-950/80">
+        <header style="padding-top:max(env(safe-area-inset-top),var(--safe-area-inset-top,0px))" class="sticky top-0 z-30 border-b border-slate-200/70 bg-slate-50/85 backdrop-blur-xl dark:border-white/5 dark:bg-slate-950/80">
             <div class="flex h-[4.25rem] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
                 <div class="min-w-0">
                     @auth
-                        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 lg:hidden">
-                            <span class="bg-brand grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-bold uppercase">
-                                {{ mb_substr($portalUser->name, 0, 2) }}
-                            </span>
+                        <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 lg:hidden">
+                            @include('partials.avatar', ['u' => $portalUser, 'size' => 'h-10 w-10 text-sm'])
                             <span class="min-w-0">
                                 <span class="block truncate text-[11px] text-slate-600 dark:text-slate-400">{{ $portalUnits }}</span>
                                 <span class="block truncate text-[15px] font-bold leading-tight text-slate-900 dark:text-white">{{ explode(' ', trim($portalUser->name))[0] }}</span>
@@ -411,7 +420,39 @@
             return outputArray;
         }
 
+        function nativePush() {
+            const cap = window.Capacitor;
+            if (!cap || !cap.isNativePlatform || !cap.isNativePlatform()) return null;
+            return (cap.Plugins && cap.Plugins.PushNotifications) || null;
+        }
+
         async function checkNotificationStatus() {
+            const nPN = nativePush();
+            if (nPN) {
+                const nb = document.getElementById('pushStatusBadge');
+                const nd = document.getElementById('pushStatusDescription');
+                const ndot = document.getElementById('pushHeaderDot');
+                const ntag = document.getElementById('drawerPushTag');
+                let st = 'prompt';
+                try { st = (await nPN.checkPermissions()).receive; } catch (e) {}
+                if (st === 'granted') {
+                    if (nb) { nb.textContent = 'Aktif & Terhubung'; nb.className = 'rounded-full border border-emerald-200 bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-emerald-800'; }
+                    if (nd) nd.textContent = 'Aplikasi siap menerima notifikasi instan dari kampus.';
+                    if (ndot) ndot.classList.remove('hidden');
+                    if (ntag) ntag.textContent = 'Aktif';
+                } else if (st === 'denied') {
+                    if (nb) { nb.textContent = 'Diblokir'; nb.className = 'rounded-full border border-rose-200 bg-rose-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-rose-800'; }
+                    if (nd) nd.textContent = 'Izin notifikasi ditolak. Buka Setelan Android > Aplikasi > SIAP PL > Notifikasi, lalu izinkan.';
+                    if (ndot) ndot.classList.add('hidden');
+                } else {
+                    if (nb) { nb.textContent = 'Belum Aktif'; nb.className = 'rounded-full border border-amber-200 bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-amber-800'; }
+                    if (nd) nd.textContent = 'Ketuk tombol di bawah untuk mengaktifkan notifikasi di aplikasi ini.';
+                    if (ndot) ndot.classList.add('hidden');
+                }
+                const nbtn = document.getElementById('btnSubscribePush');
+                if (nbtn) nbtn.disabled = false;
+                return;
+            }
             const badge = document.getElementById('pushStatusBadge');
             const desc = document.getElementById('pushStatusDescription');
             const dot = document.getElementById('pushHeaderDot');
@@ -464,6 +505,35 @@
             const feedback = document.getElementById('pushFeedbackBox');
             const btn = document.getElementById('btnSubscribePush');
             if (feedback) feedback.classList.add('hidden');
+
+            const nPN = nativePush();
+            if (nPN) {
+                try {
+                    if (btn) btn.disabled = true;
+                    const r = await nPN.requestPermissions();
+                    if (r.receive === 'granted') {
+                        await nPN.register();
+                    }
+                    if (feedback) {
+                        const ok = r.receive === 'granted';
+                        feedback.className = ok
+                            ? 'flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800'
+                            : 'flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700';
+                        feedback.innerHTML = ok ? '<i class="bi bi-check-circle-fill"></i><span>Perangkat terdaftar untuk notifikasi.</span>' : '<i class="bi bi-x-circle-fill"></i><span>Izin notifikasi ditolak.</span>';
+                        feedback.classList.remove('hidden');
+                    }
+                    checkNotificationStatus();
+                } catch (err) {
+                    if (feedback) {
+                        feedback.className = 'flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700';
+                        feedback.innerHTML = '<span>Gagal mendaftarkan notifikasi: ' + (err.message || err) + '</span>';
+                        feedback.classList.remove('hidden');
+                    }
+                } finally {
+                    if (btn) btn.disabled = false;
+                }
+                return;
+            }
 
             if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
                 alert('Browser ini tidak mendukung Push Notification.');
@@ -536,7 +606,12 @@
 
             try {
                 if (btn) btn.disabled = true;
-                if (Notification.permission !== 'granted') {
+                const isNative = !!nativePush();
+                if (isNative) {
+                    if ((await nativePush().checkPermissions()).receive !== 'granted') {
+                        await handleSubscribePush();
+                    }
+                } else if (Notification.permission !== 'granted') {
                     await handleSubscribePush();
                 }
 
@@ -564,7 +639,7 @@
                         feedback.classList.remove('hidden');
                     }
                 } else {
-                    if (Notification.permission === 'granted') {
+                    if (!isNative && Notification.permission === 'granted') {
                         const reg = await navigator.serviceWorker.ready;
                         reg.showNotification('SIAP PL Deltamas (Lokal)', {
                             body: 'Notifikasi instan aktif di browser smartphone Anda.',
@@ -590,6 +665,129 @@
                 if (btn) btn.disabled = false;
             }
         }
+
+
+        // Push native (FCM) saat berjalan di dalam APK Capacitor
+        (function () {
+            const cap = window.Capacitor;
+            if (!cap || !cap.isNativePlatform || !cap.isNativePlatform()) return;
+            const PN = cap.Plugins && cap.Plugins.PushNotifications;
+            if (!PN) return;
+            @auth
+            const csrf = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            PN.addListener('registration', function (t) {
+                fetch('{{ route("push.fcm") }}', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json'},
+                    body: JSON.stringify({token: t.value})
+                }).catch(function () {});
+            });
+            PN.addListener('pushNotificationReceived', function (n) {
+                const d = document.createElement('div');
+                d.style.cssText = 'position:fixed;top:12px;left:12px;right:12px;z-index:99999;background:#1e3a8a;color:#fff;padding:12px 14px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:13px';
+                const t = document.createElement('div'); t.style.fontWeight = '700'; t.textContent = n.title || 'SIAP PL';
+                const bd = document.createElement('div'); bd.textContent = n.body || '';
+                d.appendChild(t); d.appendChild(bd);
+                d.onclick = function () { const u = n.data && n.data.url; if (u) window.location.href = u; else d.remove(); };
+                document.body.appendChild(d);
+                setTimeout(function () { d.remove(); }, 6000);
+            });
+            PN.addListener('pushNotificationActionPerformed', function (a) {
+                const u = a.notification && a.notification.data && a.notification.data.url;
+                if (u) window.location.href = u;
+            });
+            PN.requestPermissions().then(function (r) {
+                if (r.receive === 'granted') PN.register();
+                if (typeof checkNotificationStatus === 'function') checkNotificationStatus();
+            });
+            @endauth
+        })();
+
+        // Alarm darurat panic button: sirine + layar merah sampai dikonfirmasi
+        @auth
+        (function () {
+            let ctx = null, osc = null, sirenTimer = null, vibTimer = null, showing = null;
+            const csrf = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+            function startSiren() {
+                try {
+                    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+                    if (ctx.state === 'suspended') ctx.resume();
+                    osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth'; gain.gain.value = 0.9;
+                    osc.frequency.value = 640;
+                    osc.connect(gain); gain.connect(ctx.destination); osc.start();
+                    let hi = false;
+                    sirenTimer = setInterval(function () {
+                        hi = !hi; osc.frequency.setValueAtTime(hi ? 960 : 640, ctx.currentTime);
+                    }, 450);
+                } catch (e) {}
+                if (navigator.vibrate) { navigator.vibrate([600, 200, 600, 200, 600]); vibTimer = setInterval(function () { navigator.vibrate([600, 200, 600, 200, 600]); }, 2500); }
+            }
+            function stopSiren() {
+                try { if (osc) { osc.stop(); osc.disconnect(); } } catch (e) {}
+                osc = null; clearInterval(sirenTimer); clearInterval(vibTimer);
+                if (navigator.vibrate) navigator.vibrate(0);
+            }
+            function hideAlarm() {
+                stopSiren(); showing = null;
+                try { const PA = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PanicAlarm; if (PA) PA.stop(); } catch (e) {}
+                ['panicOverlay', 'panicStyle'].forEach(function (i) { const e = document.getElementById(i); if (e) e.remove(); });
+            }
+            function showAlarm(a) {
+                if (showing === a.id) return;
+                hideAlarm();
+                showing = a.id;
+                const d = document.createElement('div');
+                d.id = 'panicOverlay';
+                d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff;background:#b91c1c;animation:panicFlash .7s infinite alternate';
+                const st = document.createElement('style');
+                st.id = 'panicStyle';
+                st.textContent = '@@keyframes panicFlash{from{background:#7f1d1d}to{background:#ef4444}}';
+                document.head.appendChild(st);
+                const mk = function (css, txt) { const e = document.createElement('div'); e.style.cssText = css; e.textContent = txt; return e; };
+                d.appendChild(mk('font-size:64px;line-height:1', '\u26A0'));
+                d.appendChild(mk('font-size:26px;font-weight:900;letter-spacing:.05em', 'DARURAT - PANIC BUTTON'));
+                d.appendChild(mk('font-size:18px;font-weight:700', (a.trigger_name || '') + ' meminta bantuan'));
+                d.appendChild(mk('font-size:14px;opacity:.95', 'Lokasi: ' + (a.location_text || '-')));
+                d.appendChild(mk('font-size:13px;opacity:.9', a.note || ''));
+                const b = document.createElement('button');
+                b.style.cssText = 'margin-top:12px;padding:16px 28px;border:0;border-radius:16px;background:#fff;color:#b91c1c;font-size:17px;font-weight:900';
+                b.textContent = 'KONFIRMASI - SAYA MENERIMA';
+                b.onclick = function () {
+                    b.disabled = true;
+                    fetch('/operational/panic/' + a.id + '/ack', { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }, credentials: 'same-origin' })
+                        .then(function () { hideAlarm(); poll(); })
+                        .catch(function () { b.disabled = false; });
+                };
+                d.appendChild(b);
+                document.body.appendChild(d);
+                startSiren();
+            }
+            function poll() {
+                fetch('/operational/panic/active', { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (j) {
+                        if (!j) return;
+                        if (j.alerts && j.alerts.length) showAlarm(j.alerts[0]); else { if (showing) hideAlarm(); else { try { const PA = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PanicAlarm; if (PA) PA.stop(); } catch (e) {} } }
+                    }).catch(function () {});
+            }
+            poll();
+            setInterval(poll, 5000);
+            document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
+            document.addEventListener('click', function () { if (ctx && ctx.state === 'suspended') ctx.resume(); }, { once: true });
+
+            const PN = nativePush();
+            if (PN) {
+                if (PN.createChannel) PN.createChannel({ id: 'panic_alarm', name: 'Alarm Darurat', description: 'Panic button', importance: 5, visibility: 1, vibration: true, lights: true }).catch(function () {});
+                PN.addListener('pushNotificationReceived', function () { poll(); });
+                PN.addListener('pushNotificationActionPerformed', function () { poll(); });
+            }
+        })();
+        @endauth
+
+        window.addEventListener('load', () => { if (nativePush()) checkNotificationStatus(); });
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {

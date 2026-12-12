@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\FcmToken;
 use App\Models\PushSubscription;
 use App\Models\User;
 use Illuminate\Support\Facades\Log;
@@ -78,6 +79,12 @@ class WebPushService
                 $sent++;
             }
         }
+        $fcm = app(FcmService::class);
+        foreach (FcmToken::where('user_id', $user->id)->get() as $t) {
+            if ($fcm->sendToToken($t, $payload)) {
+                $sent++;
+            }
+        }
         return $sent;
     }
 
@@ -87,6 +94,12 @@ class WebPushService
         $subs = PushSubscription::all();
         foreach ($subs as $sub) {
             if ($this->sendToSubscription($sub, $payload)) {
+                $sent++;
+            }
+        }
+        $fcm = app(FcmService::class);
+        foreach (FcmToken::all() as $t) {
+            if ($fcm->sendToToken($t, $payload)) {
                 $sent++;
             }
         }

@@ -192,6 +192,12 @@
                     class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-white/15 dark:bg-slate-950 dark:text-white dark:placeholder-slate-500">
             </div>
 
+            <div>
+                <label class="mb-1 block font-bold text-slate-700 dark:text-slate-300">Tanggal Lahir (untuk ucapan ulang tahun)</label>
+                <input type="date" name="birth_date" value="{{ old('birth_date') }}" max="{{ now()->subDay()->format('Y-m-d') }}"
+                    class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-white/15 dark:bg-slate-950 dark:text-white">
+            </div>
+
             <div class="grid gap-3.5 sm:grid-cols-2">
                 <div>
                     <label class="mb-1 block font-bold text-slate-700 dark:text-slate-300">Email (Opsional)</label>
@@ -210,7 +216,7 @@
                     <label class="mb-1 block font-bold text-slate-700 dark:text-slate-300">Peran Sistem (RBAC)</label>
                     <select name="role" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 dark:border-white/15 dark:bg-slate-950 dark:text-white">
                         @foreach($roles as $r)
-                            @if($r->name !== 'umum')
+                            @if($r->name !== 'umum' && $r->name !== 'koordinator')
                                 <option value="{{ $r->name }}">{{ ucfirst(str_replace('_', ' ', $r->name)) }}</option>
                             @endif
                         @endforeach
@@ -286,7 +292,7 @@
 
 <script>
     const CSRF = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-    const ROLE_OPTIONS = @json($roles->where('name', '!=', 'umum')->pluck('name')->values());
+    const ROLE_OPTIONS = @json($roles->whereNotIn('name', ['umum', 'koordinator'])->pluck('name')->values());
     const UNIT_OPTIONS = @json($units->map(fn ($u) => ['id' => $u->id, 'code' => $u->code])->values());
 
     function openModal(id) { const m = document.getElementById(id); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } }
@@ -313,7 +319,8 @@
         const labelCls = 'mb-1 block font-bold text-slate-700 dark:text-slate-300';
         const currentUnits = (d.units || '').split('&').map(s => s.trim()).filter(Boolean);
 
-        let roleOpts = ROLE_OPTIONS.map(r =>
+        const roleLocked = (d.role || '').split(',').map(s => s.trim()).includes('koordinator');
+        let roleOpts = (roleLocked ? ['koordinator'] : ROLE_OPTIONS).map(r =>
             `<option value="${r}" ${d.role === r ? 'selected' : ''}>${titleCase(r)}</option>`).join('');
 
         let unitBoxes = UNIT_OPTIONS.map(u =>
@@ -344,8 +351,9 @@
                 <div><label class="${labelCls}">Nama Lengkap</label>
                     <input type="text" name="name" required value="${d.name}" class="${inputCls}"></div>
                 <div class="grid gap-3.5 sm:grid-cols-2">
-                    <div><label class="${labelCls}">Peran Sistem</label>
-                        <select name="role" required class="${inputCls}">${roleOpts}</select></div>
+                    <div><label class="${labelCls}">Peran Sistem${roleLocked ? ' <i class="bi bi-lock-fill"></i>' : ''}</label>
+                        <select name="role" required ${roleLocked ? 'disabled' : ''} class="${inputCls} ${roleLocked ? 'cursor-not-allowed opacity-70' : ''}">${roleOpts}</select>
+                        ${roleLocked ? '<input type="hidden" name="role" value="koordinator"><p class="mt-1 text-[10px] text-slate-600 dark:text-slate-400">Peran koordinator terkunci dan tidak dapat diubah.</p>' : ''}</div>
                     <div><label class="${labelCls}">Kategori Pegawai</label>
                         <select name="staff_category" required class="${inputCls}">${catOpts}</select></div>
                 </div>
@@ -355,8 +363,12 @@
                     <div><label class="${labelCls}">Keterangan Jabatan</label>
                         <input type="text" name="job_title" value="${d.job || ''}" class="${inputCls}"></div>
                 </div>
-                <div><label class="${labelCls}">Nomor WhatsApp</label>
-                    <input type="text" name="phone_wa" value="${d.phone || ''}" class="${inputCls} font-mono"></div>
+                <div class="grid gap-3.5 sm:grid-cols-2">
+                    <div><label class="${labelCls}">Nomor WhatsApp</label>
+                        <input type="text" name="phone_wa" value="${d.phone || ''}" class="${inputCls} font-mono"></div>
+                    <div><label class="${labelCls}">Tanggal Lahir</label>
+                        <input type="date" name="birth_date" value="${(d.birth || '').substring(0, 10)}" class="${inputCls}"></div>
+                </div>
                 <div><label class="${labelCls}">Unit Penempatan</label>
                     <div class="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 p-3 dark:border-white/10">${unitBoxes}</div>
                     <p class="mt-1 text-[10px] text-slate-600 dark:text-slate-400">Unit yang dihapus centangnya akan ditutup sebagai mutasi dengan tanggal berakhir hari ini.</p></div>

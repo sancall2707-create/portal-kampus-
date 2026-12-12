@@ -56,26 +56,40 @@ class FcmService
             return false;
         }
 
-        $res = Http::withToken($access)->post(
-            "https://fcm.googleapis.com/v1/projects/{$this->account['project_id']}/messages:send",
-            ['message' => [
+        $urgent = !empty($payload['urgent']);
+        $data = [
+            'url' => (string) ($payload['url'] ?? ''),
+            'urgent' => $urgent ? '1' : '0',
+            'alert_id' => (string) ($payload['alert_id'] ?? ''),
+            'title' => (string) ($payload['title'] ?? 'SIAP PL'),
+            'body' => (string) ($payload['body'] ?? ''),
+        ];
+
+        // Mode alarm native: pesan data-only agar FirebaseMessagingService APK jalan walau app ditutup.
+        // Aktifkan FCM_PANIC_DATA_ONLY=true di .env HANYA setelah APK baru (dengan service alarm) terpasang.
+        if ($urgent && config('services.fcm.panic_data_only')) {
+            $message = [
                 'token' => $t->token,
-                'notification' => [
-                    'title' => (string) ($payload['title'] ?? 'SIAP PL'),
-                    'body' => (string) ($payload['body'] ?? ''),
-                ],
-                'data' => [
-                    'url' => (string) ($payload['url'] ?? ''),
-                    'urgent' => !empty($payload['urgent']) ? '1' : '0',
-                    'alert_id' => (string) ($payload['alert_id'] ?? ''),
-                ],
+                'data' => $data,
+                'android' => ['priority' => 'HIGH', 'ttl' => '0s'],
+            ];
+        } else {
+            $message = [
+                'token' => $t->token,
+                'notification' => ['title' => $data['title'], 'body' => $data['body']],
+                'data' => $data,
                 'android' => array_filter([
                     'priority' => 'HIGH',
-                    'notification' => !empty($payload['urgent'])
+                    'notification' => $urgent
                         ? ['channel_id' => 'panic_alarm', 'sound' => 'default', 'notification_priority' => 'PRIORITY_MAX', 'visibility' => 'PUBLIC', 'sticky' => true]
                         : null,
                 ]),
-            ]]
+            ];
+        }
+
+        $res = Http::withToken($access)->post(
+            "https://fcm.googleapis.com/v1/projects/{$this->account['project_id']}/messages:send",
+            ['message' => $message]
         );
 
         if ($res->successful()) {

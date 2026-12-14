@@ -17,7 +17,7 @@
             <span>Kembali ke Fasilitas</span>
         </a>
         <h1 class="font-display text-2xl sm:text-3xl text-slate-900 dark:text-white leading-tight">Peminjaman Fasilitas</h1>
-        <p class="text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">Pengajuan divalidasi otomatis terhadap bentrok jadwal, dengan jeda persiapan 15 menit.</p>
+        <p class="text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">Pengajuan divalidasi otomatis terhadap bentrok jadwal, dengan jeda 2 jam antar peminjaman.</p>
     </div>
 
     <!-- Alert Validation Errors -->

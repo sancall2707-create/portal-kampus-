@@ -37,7 +37,7 @@
         <div class="space-y-1">
             <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Permohonan Izin Pegawai</span>
             <h1 class="font-display text-2xl sm:text-3xl text-slate-900 dark:text-white leading-tight">{{ $leave->applicant_name }}</h1>
-            <p class="text-xs text-slate-600 dark:text-slate-300">NIP {{ $leave->applicant_nip ?? '-' }} · Unit {{ $leave->unit_code }} ({{ $leave->applicant_title }})</p>
+            <p class="text-xs text-slate-600 dark:text-slate-300">Kode Akun {{ $leave->applicant_nip ?? '-' }} · Unit {{ $leave->unit_code }} ({{ $leave->applicant_title }})</p>
         </div>
 
         <div class="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs dark:border-white/10 dark:bg-slate-900/60">

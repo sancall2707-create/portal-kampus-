@@ -212,7 +212,7 @@ class FacilityAdminController extends Controller
         // Sheet 1: peminjaman
         $s1 = $book->getActiveSheet();
         $s1->setTitle('Peminjaman');
-        $s1->fromArray(['No', 'Kode', 'Fasilitas', 'Kategori', 'Unit', 'Kegiatan', 'Pemohon', 'NIP', 'PIC', 'WA PIC', 'Mulai', 'Selesai', 'Durasi (jam)', 'Peserta', 'Tujuan', 'Sopir', 'Status', 'No. Surat'], null, 'A1');
+        $s1->fromArray(['No', 'Kode', 'Fasilitas', 'Kategori', 'Unit', 'Kegiatan', 'Pemohon', 'Kode Akun', 'PIC', 'WA PIC', 'Mulai', 'Selesai', 'Durasi (jam)', 'Peserta', 'Tujuan', 'Sopir', 'Status', 'No. Surat'], null, 'A1');
         $r = 2;
         foreach ($rows as $i => $x) {
             $hours = round(Carbon::parse($x->start_at)->diffInMinutes(Carbon::parse($x->end_at)) / 60, 1);

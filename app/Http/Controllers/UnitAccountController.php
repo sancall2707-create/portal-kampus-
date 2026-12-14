@@ -80,7 +80,7 @@ class UnitAccountController extends Controller
         ], [
             'birth_date.required' => 'Tanggal lahir wajib diisi.',
             'birth_date.before'   => 'Tanggal lahir harus sebelum hari ini.',
-            'nip.unique'     => 'NIP tersebut sudah terdaftar pada akun lain.',
+            'nip.unique'     => 'Kode Akun tersebut sudah terdaftar pada akun lain.',
             'email.unique'   => 'Email tersebut sudah dipakai akun lain.',
             'password.min'   => 'Kata sandi minimal 8 karakter.',
             'unit_id.in'     => 'Unit di luar wewenang Anda.',

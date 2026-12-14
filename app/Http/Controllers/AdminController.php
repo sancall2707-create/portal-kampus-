@@ -226,7 +226,7 @@ class AdminController extends Controller
             'birth_date'     => ['nullable', 'date', 'before:today', 'after:1930-01-01'],
         ], [
             'role.not_in'      => 'Peran koordinator tidak dapat diberikan lewat form.',
-            'nip.unique'       => 'NIP tersebut sudah terdaftar pada akun lain.',
+            'nip.unique'       => 'Kode Akun tersebut sudah terdaftar pada akun lain.',
             'password.min'     => 'Kata sandi minimal 8 karakter.',
             'unit_ids.required' => 'Pilih minimal satu unit penempatan.',
             'position.required' => 'Jabatan struktural di unit wajib dipilih.',

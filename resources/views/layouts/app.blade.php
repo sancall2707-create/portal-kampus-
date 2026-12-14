@@ -62,10 +62,10 @@
         }
 
         // Kepala sekolah: kelola akun pegawai unitnya
-        if ($portalUser->hasRole('kepala_sekolah')) {
-            $navGroups['Pimpinan'] = array_merge($navGroups['Pimpinan'] ?? [], [
-                ['route' => 'unit-accounts.index', 'pattern' => 'unit-accounts.*', 'icon' => 'bi-person-plus', 'label' => 'Akun Unit'],
-            ]);
+        if ($portalUser->hasRole('kepala_sekolah') && ! $portalUser->hasPermissionTo('user.manage')) {
+            // Menu admin.users hanya untuk koordinator (403 bagi kepsek): ganti ke akun unit sendiri
+            $navGroups['Pimpinan'] = array_values(array_filter($navGroups['Pimpinan'] ?? [], fn ($m) => $m['route'] !== 'admin.users'));
+            $navGroups['Pimpinan'][] = ['route' => 'unit-accounts.index', 'pattern' => 'unit-accounts.*', 'icon' => 'bi-people-fill', 'label' => 'Akun Pegawai'];
         }
 
         // Tab bawah (ponsel). Menu membuka drawer berisi seluruh navigasi.

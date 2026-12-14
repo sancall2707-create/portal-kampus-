@@ -22,7 +22,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Proses autentikasi login staf (NIP / Email).
+     * Proses autentikasi login staf (Kode Akun / Email).
      */
     public function login(Request $request)
     {
@@ -35,7 +35,7 @@ class AuthController extends Controller
         $password   = $credentials['password'];
         $remember   = $request->boolean('remember');
 
-        // Cari berdasarkan NIP (huruf besar) atau Email
+        // Cari berdasarkan Kode Akun (huruf besar) atau Email
         $user = User::where('nip', strtoupper($loginInput))
             ->orWhere('email', strtolower($loginInput))
             ->first();
@@ -56,7 +56,7 @@ class AuthController extends Controller
             ]);
 
             return back()->withInput($request->only('login', 'remember'))
-                ->withErrors(['login' => 'NIP atau kata sandi tidak cocok.']);
+                ->withErrors(['login' => 'Kode Akun atau kata sandi tidak cocok.']);
         }
 
         if ($user->status !== 'active') {

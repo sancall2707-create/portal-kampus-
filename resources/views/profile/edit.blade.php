@@ -41,12 +41,12 @@
         </div>
 
         <div class="grid gap-3.5 sm:grid-cols-2">
-            <div><label class="{{ $lbl }}">NIP</label><input disabled value="{{ $user->nip }}" class="{{ $ro }} font-mono"></div>
+            <div><label class="{{ $lbl }}">Kode Akun</label><input disabled value="{{ $user->nip }}" class="{{ $ro }} font-mono"></div>
             <div><label class="{{ $lbl }}">Unit</label><input disabled value="{{ $user->units->pluck('code')->implode(' & ') ?: '-' }}" class="{{ $ro }}"></div>
             <div><label class="{{ $lbl }}">Peran</label><input disabled value="{{ ucfirst(str_replace('_', ' ', $user->getRoleNames()->first() ?? '-')) }}" class="{{ $ro }}"></div>
             <div><label class="{{ $lbl }}">Tanggal Lahir</label><input disabled value="{{ $user->birth_date?->translatedFormat('j F Y') ?? '-' }}" class="{{ $ro }}"></div>
         </div>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400">NIP, unit, peran, dan tanggal lahir diubah oleh kepala sekolah atau koordinator.</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">Kode Akun, unit, peran, dan tanggal lahir diubah oleh kepala sekolah atau koordinator.</p>
 
         <button class="h-11 w-full rounded-xl bg-brand px-5 text-sm font-bold shadow-brand active:scale-[.98] sm:w-auto">Simpan Profil</button>
     </form>

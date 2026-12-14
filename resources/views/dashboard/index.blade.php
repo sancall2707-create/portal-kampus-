@@ -101,7 +101,7 @@
                 <dd class="rounded-full bg-blue-100 px-2.5 py-1 text-[11px] font-bold uppercase text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">{{ str_replace('_', ' ', $user->getRoleNames()->first() ?? 'Staf') }}</dd>
             </div>
             <div class="flex items-center justify-between gap-4 px-5 py-4">
-                <dt class="label-caps">NIP</dt>
+                <dt class="label-caps">Kode Akun</dt>
                 <dd class="font-mono font-semibold text-slate-900 dark:text-white">{{ $user->nip ?? '-' }}</dd>
             </div>
             <div class="flex items-center justify-between gap-4 px-5 py-4">

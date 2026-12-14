@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 /**
- * Profil milik sendiri. NIP, peran, unit, dan tanggal lahir dikelola pimpinan.
+ * Profil milik sendiri. Kode Akun, peran, unit, dan tanggal lahir dikelola pimpinan.
  */
 class ProfileController extends Controller
 {

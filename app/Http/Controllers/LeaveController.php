@@ -182,7 +182,7 @@ class LeaveController extends Controller
         // Sheet 1: detail
         $s1 = $book->getActiveSheet();
         $s1->setTitle('Detail');
-        $s1->fromArray(['No', 'Nama', 'NIP', 'Jabatan', 'Unit', 'Jenis', 'Mulai', 'Selesai', 'Hari', 'Alasan', 'Status', 'Diajukan'], null, 'A1');
+        $s1->fromArray(['No', 'Nama', 'Kode Akun', 'Jabatan', 'Unit', 'Jenis', 'Mulai', 'Selesai', 'Hari', 'Alasan', 'Status', 'Diajukan'], null, 'A1');
         $r = 2;
         foreach ($rows as $i => $x) {
             $s1->setCellValue("A$r", $i + 1);
@@ -207,7 +207,7 @@ class LeaveController extends Controller
         $s2 = $book->createSheet();
         $s2->setTitle('Rekap per Pegawai');
         $types = $rows->pluck('jenis')->unique()->values();
-        $s2->fromArray(array_merge(['Nama', 'NIP', 'Unit'], $types->all(), ['Total Hari', 'Jumlah Pengajuan']), null, 'A1');
+        $s2->fromArray(array_merge(['Nama', 'Kode Akun', 'Unit'], $types->all(), ['Total Hari', 'Jumlah Pengajuan']), null, 'A1');
         $r = 2;
         foreach ($rows->groupBy('nip') as $nip => $grp) {
             $f = $grp->first();

@@ -76,7 +76,7 @@
             <!-- Data Pemohon -->
             <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-2 font-mono text-[11px] print-keep">
                 <div>Nama Pemohon: <strong class="text-slate-900 block font-sans font-bold text-xs">{{ $booking->requester_name }}</strong></div>
-                <div>NIP / Identitas: <strong class="text-slate-900 block">{{ $booking->requester_nip ?? '-' }}</strong></div>
+                <div>Kode Akun / Identitas: <strong class="text-slate-900 block">{{ $booking->requester_nip ?? '-' }}</strong></div>
                 <div>Unit / Instansi: <strong class="text-slate-900 block font-sans font-semibold">{{ $booking->unit_name ?? ($booking->organization_name ?? 'Kampus PL Deltamas') }}</strong></div>
                 <div>PIC Lapangan: <strong class="text-slate-900 block font-sans font-semibold">{{ $booking->pic_name }} (WA: {{ $booking->pic_phone }})</strong></div>
             </div>

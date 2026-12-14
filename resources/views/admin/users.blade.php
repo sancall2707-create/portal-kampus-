@@ -34,7 +34,7 @@
     <form action="{{ route('admin.users') }}" method="GET" class="rounded-2xl border border-slate-200 bg-white shadow-card dark:border-white/10 dark:bg-slate-800/60 grid grid-cols-2 gap-3 p-4 text-xs lg:grid-cols-5">
         <div class="col-span-2">
             <label class="mb-1 block font-bold text-slate-700 dark:text-slate-300">Cari Pegawai</label>
-            <input type="text" name="q" value="{{ $search }}" placeholder="Nama, NIP, atau email"
+            <input type="text" name="q" value="{{ $search }}" placeholder="Nama, Kode Akun, atau email"
                 class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-white/15 dark:bg-slate-950 dark:text-white dark:placeholder-slate-500">
         </div>
         <div>
@@ -106,7 +106,7 @@
         <table class="w-full min-w-[52rem] border-collapse text-left text-xs">
             <thead class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
                 <tr>
-                    <th class="px-4 py-3">NIP</th>
+                    <th class="px-4 py-3">Kode Akun</th>
                     <th class="px-4 py-3">Nama &amp; Jabatan</th>
                     <th class="px-4 py-3">Peran</th>
                     <th class="px-4 py-3">Unit</th>
@@ -175,7 +175,7 @@
             @csrf
             <div class="grid gap-3.5 sm:grid-cols-2">
                 <div>
-                    <label class="mb-1 block font-bold text-slate-700 dark:text-slate-300">NIP Pegawai</label>
+                    <label class="mb-1 block font-bold text-slate-700 dark:text-slate-300">Kode Akun Pegawai</label>
                     <input type="text" name="nip" required maxlength="30" value="{{ old('nip') }}" placeholder="Contoh: PL2004"
                         class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-mono text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-white/15 dark:bg-slate-950 dark:text-white dark:placeholder-slate-500">
                 </div>
@@ -343,7 +343,7 @@
                 <input type="hidden" name="_token" value="${CSRF}">
                 <input type="hidden" name="_method" value="PUT">
                 <div class="grid gap-3.5 sm:grid-cols-2">
-                    <div><label class="${labelCls}">NIP</label>
+                    <div><label class="${labelCls}">Kode Akun</label>
                         <input type="text" name="nip" required value="${d.nip}" class="${inputCls} font-mono"></div>
                     <div><label class="${labelCls}">Email</label>
                         <input type="email" name="email" value="${d.email || ''}" class="${inputCls}"></div>

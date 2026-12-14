@@ -11,6 +11,11 @@
 @section('content')
 <div class="w-full space-y-5 px-4 pb-8 pt-5 sm:px-6 sm:pt-8 lg:px-8">
 
+    <a href="{{ route('dashboard') }}" class="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-600 transition dark:border-white/10 dark:bg-slate-800 dark:text-slate-300">
+        <i class="bi bi-arrow-left"></i>
+        <span>Kembali ke Menu Utama</span>
+    </a>
+
     <div class="space-y-1.5">
         <h2 class="font-display text-2xl leading-tight text-slate-900 dark:text-white sm:text-3xl">Akun Unit</h2>
         <p class="max-w-xl text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">
@@ -32,7 +37,7 @@
         <summary class="cursor-pointer text-sm font-bold text-slate-900 dark:text-white"><i class="bi bi-person-plus-fill"></i> Buat Akun Baru</summary>
         <form action="{{ route('unit-accounts.store') }}" method="POST" class="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             @csrf
-            <div><label class="{{ $lbl }}">NIP</label><input name="nip" value="{{ old('nip') }}" required class="{{ $inp }}"></div>
+            <div><label class="{{ $lbl }}">Kode Akun</label><input name="nip" value="{{ old('nip') }}" required class="{{ $inp }}"></div>
             <div><label class="{{ $lbl }}">Nama Lengkap</label><input name="name" value="{{ old('name') }}" required class="{{ $inp }}"></div>
             <div><label class="{{ $lbl }}">Tanggal Lahir (untuk ucapan ulang tahun)</label><input type="date" name="birth_date" value="{{ old('birth_date') }}" required max="{{ now()->subDay()->format('Y-m-d') }}" class="{{ $inp }}"></div>
             <div><label class="{{ $lbl }}">Email (opsional)</label><input type="email" name="email" value="{{ old('email') }}" class="{{ $inp }}"></div>
@@ -63,7 +68,7 @@
 
     {{-- Daftar --}}
     <form method="GET" class="flex gap-2">
-        <input name="q" value="{{ $search }}" placeholder="Cari nama atau NIP" class="{{ $inp }}">
+        <input name="q" value="{{ $search }}" placeholder="Cari nama atau Kode Akun" class="{{ $inp }}">
         <button class="rounded-xl bg-slate-900 px-4 text-sm font-bold text-white dark:bg-white/10">Cari</button>
     </form>
 

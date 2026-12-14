@@ -56,6 +56,36 @@
                 @endif
             </p>
         </section>
+
+        @if($birthdayToday->contains('id', $user->id))
+            @php $myAge = now()->year - $user->birth_date->year; @endphp
+            <div id="bdayModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/50 p-5 backdrop-blur-sm">
+                <div class="relative w-full max-w-sm rounded-[2rem] bg-gradient-to-br from-amber-200 via-amber-300 to-yellow-400 p-6 text-center text-amber-950 shadow-2xl dark:from-amber-400 dark:via-amber-500 dark:to-yellow-600">
+                    <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white/50 text-3xl"><i class="bi bi-cake2-fill"></i></div>
+                    <h2 class="mt-4 text-xl font-extrabold">Selamat Ulang Tahun, {{ explode(' ', trim($user->name))[0] }}!</h2>
+                    <p class="mt-1 text-sm font-semibold text-amber-900/80">Usia ke-{{ $myAge }} tahun</p>
+                    <p class="mt-3 text-sm leading-relaxed">
+                        Semoga sehat, bahagia, dan semakin sukses dalam setiap langkah.
+                        Terima kasih atas dedikasimu di SIAP PL Deltamas.
+                    </p>
+                    <p class="mt-3 text-xs text-amber-900/70">— Sistem SIAP PL</p>
+                    <button type="button" id="bdayClose" class="mt-5 w-full rounded-2xl bg-amber-950 py-3 text-sm font-bold text-amber-100">Terima kasih</button>
+                </div>
+            </div>
+            <script>
+                (function () {
+                    var key = 'bday_seen_{{ $user->id }}_{{ now()->format('Y-m-d') }}';
+                    var m = document.getElementById('bdayModal');
+                    if (!m) return;
+                    try { if (localStorage.getItem(key)) return; } catch (e) {}
+                    m.classList.remove('hidden'); m.classList.add('flex');
+                    document.getElementById('bdayClose').addEventListener('click', function () {
+                        try { localStorage.setItem(key, '1'); } catch (e) {}
+                        m.classList.add('hidden'); m.classList.remove('flex');
+                    });
+                })();
+            </script>
+        @endif
     @endif
 
     {{-- Sapaan + kartu perhatian --}}
@@ -115,11 +145,11 @@
         </dl>
     </section>
 
-    @if($user->hasAnyRole(['koordinator', 'kepala_sekolah']))
+    @if(true)
         <a href="{{ route('leaves.index') }}" class="portal-card block p-4 sm:p-5">
             <div class="flex items-center justify-between gap-3">
                 <h3 class="flex items-center gap-1.5 text-[13px] font-bold text-slate-900 dark:text-white">
-                    <i class="bi bi-person-x-fill text-rose-500"></i><span>Tidak hadir hari ini (seluruh kampus)</span>
+                    <i class="bi bi-person-x-fill text-rose-500"></i><span>Tidak hadir hari ini ({{ $campusWide ? 'seluruh kampus' : 'unit saya' }})</span>
                 </h3>
                 <span class="shrink-0 rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">{{ $campusAbsent->count() }} pegawai</span>
             </div>

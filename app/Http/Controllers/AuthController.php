@@ -199,9 +199,10 @@ class AuthController extends Controller
 
         // Ketidakhadiran hari ini se-kampus (hanya koordinator & kepala sekolah)
         $campusAbsent = collect();
-        if ($user->hasAnyRole(['koordinator', 'kepala_sekolah'])) {
+        $campusWide = $user->hasAnyRole(['koordinator', 'kepala_sekolah']);
+        {
             $today = now()->toDateString();
-            $campusAbsent = DB::table('leave_requests')
+            $campusAbsentQuery = DB::table('leave_requests')
                 ->join('users', 'users.id', '=', 'leave_requests.user_id')
                 ->join('units', 'units.id', '=', 'leave_requests.unit_id')
                 ->join('leave_types', 'leave_types.id', '=', 'leave_requests.leave_type_id')
@@ -210,8 +211,11 @@ class AuthController extends Controller
                 ->where('leave_requests.end_date', '>=', $today)
                 ->whereNull('leave_requests.deleted_at')
                 ->orderBy('units.sort_order')
-                ->select('users.name', 'units.code as unit_code', 'leave_types.name as leave_name')
-                ->get();
+                ->select('users.name', 'units.code as unit_code', 'leave_types.name as leave_name');
+            if (! $campusWide) {
+                $campusAbsentQuery->whereIn('leave_requests.unit_id', $user->units()->pluck('units.id')->all());
+            }
+            $campusAbsent = $campusAbsentQuery->get();
         }
 
         // Ulang tahun hari ini: terlihat oleh seluruh pegawai aktif
@@ -232,6 +236,7 @@ class AuthController extends Controller
             'user',
             'birthdayToday',
             'campusAbsent',
+            'campusWide',
             'primaryUnit',
             'latestAnnouncements',
             'readAnnouncementIds',

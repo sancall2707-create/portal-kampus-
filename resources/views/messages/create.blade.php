@@ -57,7 +57,7 @@
                         type="text" 
                         id="searchRecipientInput" 
                         oninput="filterRecipients()" 
-                        placeholder="Cari nama atau NIP pegawai..." 
+                        placeholder="Cari nama atau Kode Akun pegawai..." 
                         class="w-full h-11 pl-9 pr-4 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
                 </div>
@@ -96,7 +96,7 @@
                             <div class="truncate">
                                 <div class="text-xs font-bold text-slate-900 dark:text-white truncate">{{ $rec->name }}</div>
                                 <div class="text-[10px] text-slate-600 dark:text-slate-300 font-mono truncate">
-                                    NIP: {{ $rec->nip ?? '-' }} · {{ $rec->job_title ?? 'Pegawai' }}
+                                    Kode Akun: {{ $rec->nip ?? '-' }} · {{ $rec->job_title ?? 'Pegawai' }}
                                 </div>
                             </div>
                         </div>

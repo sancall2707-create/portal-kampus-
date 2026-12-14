@@ -123,7 +123,7 @@
                 <thead class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
                     <tr>
                         <th class="px-4 py-3 sm:px-5">Nama Pegawai</th>
-                        <th class="px-4 py-3 sm:px-5">NIP</th>
+                        <th class="px-4 py-3 sm:px-5">Kode Akun</th>
                         <th class="px-4 py-3 sm:px-5">Unit</th>
                         <th class="px-4 py-3 sm:px-5">Jenis</th>
                         <th class="px-4 py-3 sm:px-5">Periode</th>

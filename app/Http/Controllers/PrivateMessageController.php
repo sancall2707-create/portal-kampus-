@@ -63,7 +63,27 @@ class PrivateMessageController extends Controller
             ];
         }
 
-        return view('messages.index', compact('inboxMessages', 'sentBatches', 'tab', 'unreadCount', 'user'));
+        // Pemantauan koordinator: seluruh pesan satu arah dari semua pengirim (baca saja)
+        $isCoordinator = $user->hasRole('koordinator');
+        $allBatches = [];
+        if ($isCoordinator && $tab === 'all') {
+            $allRaw = PrivateMessage::with(['sender', 'recipient'])->orderByDesc('created_at')->get();
+            foreach ($allRaw->groupBy(fn ($item) => $item->batch_code ?? ('single_' . $item->id)) as $items) {
+                $first = $items->first();
+                $allBatches[] = (object) [
+                    'id'              => $first->id,
+                    'subject'         => $first->subject,
+                    'category'        => $first->category,
+                    'created_at'      => $first->created_at,
+                    'sender'          => $first->sender,
+                    'total_recipients'=> $items->count(),
+                    'read_count'      => $items->whereNotNull('read_at')->count(),
+                    'recipients'      => $items->pluck('recipient')->filter(),
+                ];
+            }
+        }
+
+        return view('messages.index', compact('inboxMessages', 'sentBatches', 'tab', 'unreadCount', 'user', 'isCoordinator', 'allBatches'));
     }
 
     /**
@@ -165,8 +185,8 @@ class PrivateMessageController extends Controller
         $user = Auth::user();
         $message = PrivateMessage::with(['sender', 'recipient'])->findOrFail($id);
 
-        // Keamanan Ketat: Hanya pengirim atau penerima yang bersangkutan
-        if ($message->sender_id !== $user->id && $message->recipient_id !== $user->id) {
+        // Keamanan Ketat: Pengirim, penerima, atau koordinator (pemantau)
+        if ($message->sender_id !== $user->id && $message->recipient_id !== $user->id && !$user->hasRole('koordinator')) {
             abort(403, 'Akses Ditolak: Pesan ini bersifat pribadi dan rahasia antara pengirim dan penerima.');
         }
 
@@ -221,6 +241,30 @@ class PrivateMessageController extends Controller
         } catch (\Throwable $e) {}
 
         return back()->with('success', 'Status tugas diperbarui: ' . PrivateMessage::TASK_LABELS[$next] . '.');
+    }
+
+    /**
+     * Pengirim mengubah isi pesan (berlaku untuk seluruh penerima dalam satu kiriman).
+     */
+    public function update(Request $request, $id)
+    {
+        $user = Auth::user();
+        $message = PrivateMessage::findOrFail($id);
+
+        abort_unless($message->sender_id === $user->id, 403, 'Hanya pengirim yang dapat mengubah pesan.');
+
+        $data = $request->validate([
+            'subject' => ['required', 'string', 'max:200'],
+            'body'    => ['required', 'string', 'max:5000'],
+        ]);
+
+        $query = PrivateMessage::where('sender_id', $user->id);
+        $message->batch_code
+            ? $query->where('batch_code', $message->batch_code)
+            : $query->where('id', $message->id);
+        $query->update($data + ['edited_at' => now()]);
+
+        return redirect()->route('messages.show', $message->id)->with('success', 'Pesan berhasil diperbarui.');
     }
 
     /**

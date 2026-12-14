@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\FcmToken;
 use App\Models\PushSubscription;
 use App\Services\WebPushService;
 use Illuminate\Http\JsonResponse;
@@ -41,6 +42,18 @@ class PushNotificationController extends Controller
             'message' => 'Langganan notifikasi smartphone berhasil disimpan.',
             'id' => $sub->id,
         ]);
+    }
+
+    public function registerFcm(Request $request): JsonResponse
+    {
+        $request->validate(['token' => 'required|string|max:500']);
+
+        FcmToken::updateOrCreate(
+            ['token' => $request->token],
+            ['user_id' => Auth::id(), 'platform' => 'android', 'device_info' => $request->header('User-Agent')]
+        );
+
+        return response()->json(['success' => true]);
     }
 
     public function unsubscribe(Request $request): JsonResponse

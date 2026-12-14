@@ -7,6 +7,8 @@
         .' data-role="'.e($u->role_names).'"'
         .' data-units="'.e($u->unit_codes).'"'
         .' data-job="'.e($u->job_title).'"'
+        .' data-phone="'.e($u->phone_wa).'"'
+        .' data-birth="'.e($u->birth_date).'"'
         .' data-category="'.e($u->staff_category).'"'
         .' data-position="'.e($u->unit_position).'"';
     $actBtn = 'inline-flex h-9 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-3 text-[11px] font-bold transition active:scale-[.98] sm:w-auto';
@@ -32,6 +34,7 @@
     </button>
 @endif
 
+@if(! str_contains((string) $u->role_names, 'koordinator'))
 <form action="{{ route('admin.users.toggle_status', $u->id) }}" method="POST" class="contents"
     onsubmit="return confirm('{{ $u->status === 'active' ? 'Nonaktifkan' : 'Aktifkan kembali' }} akun {{ $u->name }}?')">
     @csrf
@@ -42,3 +45,4 @@
         <span>{{ $u->status === 'active' ? 'Nonaktifkan' : 'Aktifkan' }}</span>
     </button>
 </form>
+@endif

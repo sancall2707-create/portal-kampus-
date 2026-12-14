@@ -53,8 +53,8 @@
 
             <form action="{{ route('login.post') }}" method="POST" class="mt-6" onsubmit="this.querySelector('button[type=submit]').classList.add('btn-loading')">
                 @csrf
-                <label for="login" class="mb-2 block text-sm font-semibold text-slate-900 dark:text-slate-100">NIP Pegawai / Email</label>
-                <input type="text" id="login" name="login" value="{{ old('login') }}" placeholder="Masukkan NIP atau email Anda" required autofocus autocomplete="username" class="h-11 w-full rounded-xl border border-[#dce3ee] bg-white px-4 dark:border-slate-600 dark:bg-slate-900/80 dark:text-white dark:placeholder-slate-400 text-sm text-slate-900 placeholder-slate-500">
+                <label for="login" class="mb-2 block text-sm font-semibold text-slate-900 dark:text-slate-100">Kode Akun Pegawai / Email</label>
+                <input type="text" id="login" name="login" value="{{ old('login') }}" placeholder="Masukkan Kode Akun atau email Anda" required autofocus autocomplete="username" class="h-11 w-full rounded-xl border border-[#dce3ee] bg-white px-4 dark:border-slate-600 dark:bg-slate-900/80 dark:text-white dark:placeholder-slate-400 text-sm text-slate-900 placeholder-slate-500">
 
                 <label for="password" class="mb-2 mt-4 block text-sm font-semibold text-slate-900 dark:text-slate-100">Kata Sandi</label>
                 <div class="relative">

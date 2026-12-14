@@ -16,6 +16,7 @@ class PrivateMessage extends Model
         'batch_code',
         'subject',
         'body',
+        'edited_at',
         'category',
         'is_confidential',
         'read_at',
@@ -32,6 +33,7 @@ class PrivateMessage extends Model
         return [
             'is_confidential' => 'boolean',
             'read_at' => 'datetime',
+            'edited_at' => 'datetime',
             'accepted_at' => 'datetime',
             'started_at' => 'datetime',
             'completed_at' => 'datetime',

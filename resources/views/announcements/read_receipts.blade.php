@@ -97,7 +97,7 @@
                 <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 uppercase tracking-wider text-[11px] border-b border-slate-200 dark:border-slate-700 font-semibold">
                     <tr>
                         <th class="py-3 px-4">No</th>
-                        <th class="py-3 px-4">NIP</th>
+                        <th class="py-3 px-4">Kode Akun</th>
                         <th class="py-3 px-4">Nama Pegawai & Jabatan</th>
                         <th class="py-3 px-4">Unit Penempatan</th>
                         <th class="py-3 px-4">Status Keterbacaan</th>

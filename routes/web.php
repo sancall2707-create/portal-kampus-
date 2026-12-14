@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AgendaController;
+use App\Http\Controllers\GateScanController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GroupController;
+use App\Http\Controllers\FacilityAdminController;
 use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\GreetingController;
 use App\Http\Controllers\LeaveController;
@@ -16,8 +18,10 @@ use App\Http\Middleware\CheckMandatoryGreeting;
 use Illuminate\Support\Facades\Route;
 
 // Halaman Informasi Akun Testing & Status Arsitektur
+// DINONAKTIFKAN sementara: halaman pengujian (view 'welcome') — langsung ke login.
+// Aktifkan lagi: ganti redirect dengan `return view('welcome');`
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('login');
 })->name('landing');
 
 // Autentikasi Staf & Admin
@@ -30,6 +34,13 @@ Route::middleware(['auth'])->group(function () {
     // Akhiri mode simulasi akun — harus di luar grup admin karena akun
     // yang sedang disimulasikan tidak memiliki izin panel admin.
     Route::post('/stop-impersonate', [AdminController::class, 'stopImpersonate'])->name('admin.stop_impersonate');
+
+    // Profil sendiri
+    Route::get('/profil', [\App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
+    Route::post('/profil', [\App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profil/hapus-foto', [\App\Http\Controllers\ProfileController::class, 'removePhoto'])->name('profile.photo.remove');
+    Route::post('/profil/sandi', [\App\Http\Controllers\ProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::get('/foto-profil/{id}', [\App\Http\Controllers\ProfileController::class, 'photo'])->name('profile.photo');
 
     // Layar Sapaan Intersepsi Koordinator (COM-01)
     Route::get('/sapaan-koordinator', [GreetingController::class, 'show'])->name('greeting.show');
@@ -46,6 +57,9 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/', [AnnouncementController::class, 'index'])->name('index');
             Route::get('/create', [AnnouncementController::class, 'create'])->name('create');
             Route::post('/', [AnnouncementController::class, 'store'])->name('store');
+            Route::get('/{id}/edit', [AnnouncementController::class, 'edit'])->name('edit');
+            Route::put('/{id}', [AnnouncementController::class, 'update'])->name('update');
+            Route::delete('/{id}', [AnnouncementController::class, 'destroy'])->name('destroy');
             Route::post('/{id}/read', [AnnouncementController::class, 'markAsRead'])->name('read');
             Route::get('/{id}/receipts', [AnnouncementController::class, 'readReceipts'])->name('receipts');
         });
@@ -53,6 +67,7 @@ Route::middleware(['auth'])->group(function () {
         // 2. Modul Kalender & Agenda Kampus (AG-01 s.d. AG-04)
         Route::prefix('agendas')->name('agendas.')->group(function () {
             Route::get('/', [AgendaController::class, 'index'])->name('index');
+            Route::get('/export', [AgendaController::class, 'export'])->name('export');
             Route::get('/create', [AgendaController::class, 'create'])->name('create');
             Route::post('/', [AgendaController::class, 'store'])->name('store');
         });
@@ -60,13 +75,29 @@ Route::middleware(['auth'])->group(function () {
         // 3. Modul Perizinan Pegawai & Guru Inval (LV-01 s.d. LV-07)
         Route::prefix('leaves')->name('leaves.')->group(function () {
             Route::get('/', [LeaveController::class, 'index'])->name('index');
+            Route::get('/export', [LeaveController::class, 'export'])->name('export');
             Route::get('/create', [LeaveController::class, 'create'])->name('create');
             Route::post('/', [LeaveController::class, 'store'])->name('store');
+            Route::get('/{id}/attachment', [LeaveController::class, 'attachment'])->name('attachment');
             Route::get('/{id}', [LeaveController::class, 'show'])->name('show');
+            Route::put('/approvals/{id}/note', [LeaveController::class, 'updateApprovalNote'])->name('approval_note');
             Route::post('/{id}/approve-unit', [LeaveController::class, 'approveUnit'])->name('approve_unit');
             Route::post('/{id}/approve-coordinator', [LeaveController::class, 'approveCoordinator'])->name('approve_coordinator');
             Route::post('/substitutes/{id}/acknowledge', [LeaveController::class, 'acknowledgeSubstitute'])->name('acknowledge_substitute');
         });
+
+        // Kelola master tempat, kendaraan, fasilitas (izin facility.manage)
+        Route::prefix('kelola-fasilitas')->name('facility-admin.')->group(function () {
+            Route::get('/', [FacilityAdminController::class, 'index'])->name('index');
+            Route::get('/rekap', [FacilityAdminController::class, 'export'])->name('export');
+            Route::post('/', [FacilityAdminController::class, 'store'])->name('store');
+            Route::put('/{id}', [FacilityAdminController::class, 'update'])->name('update');
+            Route::delete('/{id}', [FacilityAdminController::class, 'destroy'])->name('destroy');
+        });
+
+        // Scan e-tiket gerbang (satpam & pelaksana)
+        Route::get('/gerbang/scan', [GateScanController::class, 'index'])->name('gate.scan');
+        Route::post('/gerbang/scan', [GateScanController::class, 'check'])->name('gate.check');
 
         // 4. Modul Fasilitas & Reservasi (FC-01 s.d. FC-10)
         Route::prefix('facilities')->name('facilities.')->group(function () {
@@ -87,6 +118,8 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/tasks/{id}/complete', [OperationalController::class, 'completeTask'])->name('complete_task');
             Route::post('/tickets', [OperationalController::class, 'storeTicket'])->name('store_ticket');
             Route::post('/panic', [OperationalController::class, 'triggerPanic'])->name('panic');
+            Route::get('/panic/active', [OperationalController::class, 'panicActive'])->name('panic_active');
+            Route::post('/panic/{id}/ack', [OperationalController::class, 'panicAck'])->name('panic_ack');
             Route::post('/guests', [OperationalController::class, 'storeGuest'])->name('store_guest');
         });
 
@@ -102,8 +135,20 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/', [GroupController::class, 'store'])->name('store');
             Route::get('/{id}', [GroupController::class, 'show'])->name('show');
             Route::post('/{id}/review', [GroupController::class, 'review'])->name('review');
+            Route::post('/{id}/messages', [GroupController::class, 'postMessage'])->name('post_message');
+            Route::put('/{id}/messages/{messageId}', [GroupController::class, 'updateMessage'])->name('update_message');
+            Route::delete('/{id}/messages/{messageId}', [GroupController::class, 'deleteMessage'])->name('delete_message');
+            Route::post('/{id}/posters/{membershipId}', [GroupController::class, 'togglePoster'])->name('toggle_poster');
             Route::post('/{id}/members', [GroupController::class, 'addMember'])->name('add_member');
             Route::delete('/{id}/members/{membershipId}', [GroupController::class, 'removeMember'])->name('remove_member');
+        });
+
+        // 9b. Akun pegawai unit (kepala sekolah, unit sendiri)
+        Route::prefix('akun-unit')->name('unit-accounts.')->group(function () {
+            Route::get('/', [\App\Http\Controllers\UnitAccountController::class, 'index'])->name('index');
+            Route::post('/', [\App\Http\Controllers\UnitAccountController::class, 'store'])->name('store');
+            Route::post('/{id}/birth-date', [\App\Http\Controllers\UnitAccountController::class, 'updateBirthDate'])->name('birth_date');
+            Route::post('/{id}/reset-password', [\App\Http\Controllers\UnitAccountController::class, 'resetPassword'])->name('reset_password');
         });
 
         // 10. Panel Admin Koordinator (Pusat Kendali Super Admin)
@@ -139,6 +184,7 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/create', [PrivateMessageController::class, 'create'])->name('create');
             Route::post('/', [PrivateMessageController::class, 'store'])->name('store');
             Route::get('/{id}', [PrivateMessageController::class, 'show'])->name('show');
+            Route::put('/{id}', [PrivateMessageController::class, 'update'])->name('update');
             Route::post('/{id}/task-status', [PrivateMessageController::class, 'updateTaskStatus'])->name('task-status');
             Route::delete('/{id}', [PrivateMessageController::class, 'destroy'])->name('destroy');
         });
@@ -147,6 +193,7 @@ Route::middleware(['auth'])->group(function () {
         Route::prefix('push')->name('push.')->group(function () {
             Route::get('/key', [PushNotificationController::class, 'getKey'])->name('key');
             Route::post('/subscribe', [PushNotificationController::class, 'subscribe'])->name('subscribe');
+            Route::post('/fcm', [PushNotificationController::class, 'registerFcm'])->name('fcm');
             Route::post('/unsubscribe', [PushNotificationController::class, 'unsubscribe'])->name('unsubscribe');
             Route::post('/test', [PushNotificationController::class, 'sendTest'])->name('test');
         });

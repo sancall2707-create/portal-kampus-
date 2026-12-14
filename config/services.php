@@ -23,6 +23,11 @@ return [
         ],
     ],
 
+    'fcm' => [
+        'credentials' => env('FCM_CREDENTIALS'),
+        'panic_data_only' => env('FCM_PANIC_DATA_ONLY', false),
+    ],
+
     'vapid' => [
         'public_key' => env('VAPID_PUBLIC_KEY'),
         'private_key' => env('VAPID_PRIVATE_KEY'),

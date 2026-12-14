@@ -22,7 +22,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Proses autentikasi login staf (NIP / Email).
+     * Proses autentikasi login staf (Kode Akun / Email).
      */
     public function login(Request $request)
     {
@@ -35,7 +35,7 @@ class AuthController extends Controller
         $password   = $credentials['password'];
         $remember   = $request->boolean('remember');
 
-        // Cari berdasarkan NIP (huruf besar) atau Email
+        // Cari berdasarkan Kode Akun (huruf besar) atau Email
         $user = User::where('nip', strtoupper($loginInput))
             ->orWhere('email', strtolower($loginInput))
             ->first();
@@ -56,7 +56,7 @@ class AuthController extends Controller
             ]);
 
             return back()->withInput($request->only('login', 'remember'))
-                ->withErrors(['login' => 'NIP atau kata sandi tidak cocok.']);
+                ->withErrors(['login' => 'Kode Akun atau kata sandi tidak cocok.']);
         }
 
         if ($user->status !== 'active') {
@@ -174,11 +174,22 @@ class AuthController extends Controller
                 ->whereNull('read_at')
                 ->whereNull('deleted_by_recipient_at')
                 ->count(),
-            'pending_leaves' => DB::table('leave_requests')
-                ->where('user_id', $user->id)
-                ->whereIn('status', ['pending_unit', 'pending_coordinator'])
-                ->whereNull('deleted_at')
-                ->count(),
+            'pending_leaves' => (function () use ($user, $userUnitIds) {
+                $q = DB::table('leave_requests')->whereNull('deleted_at');
+                if ($user->hasRole('koordinator')) {
+                    // Izin yang menunggu persetujuan koordinator
+                    $q->where('status', 'pending_coordinator');
+                } elseif ($user->hasRole('kepala_sekolah')) {
+                    // Izin guru/staf di unitnya yang menunggu persetujuan kepsek
+                    $q->where('status', 'pending_unit')
+                      ->whereIn('unit_id', $userUnitIds)
+                      ->where('user_id', '!=', $user->id);
+                } else {
+                    $q->where('user_id', $user->id)
+                      ->whereIn('status', ['pending_unit', 'pending_coordinator']);
+                }
+                return $q->count();
+            })(),
             'active_bookings' => DB::table('facility_bookings')
                 ->where('requester_id', $user->id)
                 ->whereIn('status', ['pending_screening', 'pending_unit', 'pending_coordinator', 'approved'])
@@ -186,8 +197,46 @@ class AuthController extends Controller
                 ->count(),
         ];
 
+        // Ketidakhadiran hari ini se-kampus (hanya koordinator & kepala sekolah)
+        $campusAbsent = collect();
+        $campusWide = $user->hasAnyRole(['koordinator', 'kepala_sekolah']);
+        {
+            $today = now()->toDateString();
+            $campusAbsentQuery = DB::table('leave_requests')
+                ->join('users', 'users.id', '=', 'leave_requests.user_id')
+                ->join('units', 'units.id', '=', 'leave_requests.unit_id')
+                ->join('leave_types', 'leave_types.id', '=', 'leave_requests.leave_type_id')
+                ->where('leave_requests.status', 'approved')
+                ->where('leave_requests.start_date', '<=', $today)
+                ->where('leave_requests.end_date', '>=', $today)
+                ->whereNull('leave_requests.deleted_at')
+                ->orderBy('units.sort_order')
+                ->select('users.name', 'units.code as unit_code', 'leave_types.name as leave_name');
+            if (! $campusWide) {
+                $campusAbsentQuery->whereIn('leave_requests.unit_id', $user->units()->pluck('units.id')->all());
+            }
+            $campusAbsent = $campusAbsentQuery->get();
+        }
+
+        // Ulang tahun hari ini: terlihat oleh seluruh pegawai aktif
+        $birthdayQuery = \App\Models\User::query()
+            ->where('status', 'active')
+            ->where('user_type', 'staff')
+            ->whereNotNull('birth_date')
+            ->where(function ($q) use ($now) {
+                $q->where(fn ($w) => $w->whereMonth('birth_date', $now->month)->whereDay('birth_date', $now->day));
+                // 29 Februari dirayakan 28 Februari pada tahun non-kabisat
+                if ($now->month === 2 && $now->day === 28 && ! $now->isLeapYear()) {
+                    $q->orWhere(fn ($w) => $w->whereMonth('birth_date', 2)->whereDay('birth_date', 29));
+                }
+            });
+        $birthdayToday = $birthdayQuery->with('units')->orderBy('name')->get(['id', 'name', 'birth_date', 'job_title', 'photo_path', 'updated_at']);
+
         return view('dashboard.index', compact(
             'user',
+            'birthdayToday',
+            'campusAbsent',
+            'campusWide',
             'primaryUnit',
             'latestAnnouncements',
             'readAnnouncementIds',

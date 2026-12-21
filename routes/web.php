@@ -178,6 +178,10 @@ Route::middleware(['auth'])->group(function () {
         });
  
 
+        // Asisten AI pimpinan (koordinator + kepala sekolah, baca-saja)
+        Route::get('/asisten-ai', [\App\Http\Controllers\AiAssistantController::class, 'index'])->name('ai.index');
+        Route::post('/asisten-ai/chat', [\App\Http\Controllers\AiAssistantController::class, 'chat'])->middleware('throttle:20,1')->name('ai.chat');
+
         // 8. Modul Pesan Satu Arah Pribadi (Direct Private Memo)
         Route::prefix('messages')->name('messages.')->group(function () {
             Route::get('/', [PrivateMessageController::class, 'index'])->name('index');

@@ -68,6 +68,11 @@
             $navGroups['Pimpinan'][] = ['route' => 'unit-accounts.index', 'pattern' => 'unit-accounts.*', 'icon' => 'bi-people-fill', 'label' => 'Akun Pegawai'];
         }
 
+        // Asisten AI: hanya koordinator + kepala sekolah
+        if ($portalUser->hasAnyRole(['koordinator', 'kepala_sekolah'])) {
+            $navGroups['Pimpinan'][] = ['route' => 'ai.index', 'pattern' => 'ai.*', 'icon' => 'bi-stars', 'label' => 'Asisten AI'];
+        }
+
         // Tab bawah (ponsel). Menu membuka drawer berisi seluruh navigasi.
         $bottomTabs = [
             ['route' => 'dashboard', 'pattern' => 'dashboard', 'icon' => 'bi-house-door', 'label' => 'Beranda', 'badge' => 0],

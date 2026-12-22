@@ -173,7 +173,7 @@
                 <p class="py-4 text-center text-xs text-slate-600 dark:text-slate-400">Belum ada pesan.</p>
             @endforelse
         </div>
-        <script>
+        <script nonce="{{ $cspNonce ?? '' }}">
             function toggleEditMsg(id) {
                 var f = document.getElementById('msgEdit' + id), t = document.getElementById('msgText' + id);
                 if (!f || !t) return;
@@ -372,7 +372,7 @@
     </div>
 </div>
 
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
     function openModal(id) { const m = document.getElementById(id); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } }
     function closeModal(id) { const m = document.getElementById(id); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
 

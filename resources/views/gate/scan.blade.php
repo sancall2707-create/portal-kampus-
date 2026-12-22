@@ -57,8 +57,8 @@
     </section>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-<script>
+<script nonce="{{ $cspNonce ?? '' }}" src="{{ asset('js/jsQR.js') }}"></script>
+<script nonce="{{ $cspNonce ?? '' }}">
 (function () {
     const video = document.getElementById('scanVideo');
     const idle = document.getElementById('scanIdle');

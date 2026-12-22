@@ -290,7 +290,7 @@
     </div>
 </div>
 
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
     const CSRF = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     const ROLE_OPTIONS = @json($roles->whereNotIn('name', ['umum', 'koordinator'])->pluck('name')->values());
     const UNIT_OPTIONS = @json($units->map(fn ($u) => ['id' => $u->id, 'code' => $u->code])->values());

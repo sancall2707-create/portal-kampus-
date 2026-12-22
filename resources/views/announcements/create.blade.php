@@ -155,7 +155,7 @@
 
 </div>
 
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
     function toggleUnitSelect(scope) {
         const container = document.getElementById('unitSelectContainer');
         if (scope === 'unit') {

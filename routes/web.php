@@ -24,6 +24,9 @@ Route::get('/', function () {
     return redirect()->route('login');
 })->name('landing');
 
+// Health check minimal (menggantikan halaman default Laravel)
+Route::get('/up', fn () => response()->json(['status' => 'ok']))->name('health');
+
 // Autentikasi Staf & Admin
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');

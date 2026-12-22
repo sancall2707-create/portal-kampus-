@@ -163,7 +163,7 @@
         &copy; 2026 Yayasan Pangudi Luhur Kota Deltamas · SIAP PL Deltamas
     </footer>
 
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         function toggleTheme() {
             if (document.documentElement.classList.contains('dark')) {
                 document.documentElement.classList.remove('dark');

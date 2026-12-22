@@ -72,7 +72,7 @@
                     <button type="button" id="bdayClose" class="mt-5 w-full rounded-2xl bg-amber-950 py-3 text-sm font-bold text-amber-100">Terima kasih</button>
                 </div>
             </div>
-            <script>
+            <script nonce="{{ $cspNonce ?? '' }}">
                 (function () {
                     var key = 'bday_seen_{{ $user->id }}_{{ now()->format('Y-m-d') }}';
                     var m = document.getElementById('bdayModal');

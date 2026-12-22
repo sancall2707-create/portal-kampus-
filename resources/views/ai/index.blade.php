@@ -34,7 +34,7 @@
     <p class="text-[11px] text-slate-500 dark:text-slate-400">Jawaban AI dapat keliru. Periksa kembali sebelum dipakai mengambil keputusan.</p>
 </div>
 
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
 const aiHist = [];
 function aiBubble(text, mine) {
     const d = document.createElement('div');

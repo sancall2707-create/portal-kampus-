@@ -156,7 +156,7 @@
 
 </div>
 
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
     function checkCapacity() {
         const sel = document.getElementById('facility_id');
         const inp = document.getElementById('participants');

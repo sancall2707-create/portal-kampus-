@@ -162,7 +162,7 @@
         'c' => $a->category,
     ])->values();
 @endphp
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
 (function () {
     var events = {!! json_encode($calEvents) !!};
     var months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];

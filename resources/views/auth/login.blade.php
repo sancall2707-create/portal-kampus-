@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Masuk — SIAP PL Deltamas</title>
     @include('partials.design-head')
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         // Login ikut tema tersimpan; belum pernah diatur = terang.
         (function () {
             var dark = localStorage.getItem('theme') === 'dark';
@@ -96,7 +96,7 @@
         </div>
     </main>
 
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         function fillTest(nip, pwd) {
             document.getElementById('login').value = nip;
             document.getElementById('password').value = pwd;

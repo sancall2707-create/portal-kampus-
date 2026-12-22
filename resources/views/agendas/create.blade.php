@@ -192,7 +192,7 @@
 
 </div>
 
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
     function toggleCategory(cat) {
         const container = document.getElementById('unitSelectContainer');
         if (cat === 'unit') {

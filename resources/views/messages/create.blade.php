@@ -177,7 +177,7 @@
 
 </div>
 
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
     const MAX_RECIPIENTS = 50;
     let currentUnitFilter = 'all';
 

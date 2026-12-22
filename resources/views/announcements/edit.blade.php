@@ -88,7 +88,7 @@
     </form>
 </div>
 
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
     function updateCharCount(text) {
         document.getElementById('charCount').innerText = text.length;
     }

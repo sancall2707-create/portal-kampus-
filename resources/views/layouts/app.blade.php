@@ -253,7 +253,7 @@
         @endif
     </div>
 
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         // Toast otomatis hilang; tombol submit menampilkan status memuat agar pengguna tahu aksi berjalan
         document.querySelectorAll('#toastStack .toast').forEach(function (t) {
             setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 320); }, 4200);
@@ -340,7 +340,7 @@
         </div>
     </div>
 
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         function toggleTheme() {
             if (document.documentElement.classList.contains('dark')) {
                 document.documentElement.classList.remove('dark');

@@ -5,7 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -26,14 +30,34 @@ class AuthController extends Controller
      */
     public function login(Request $request)
     {
+        // Hanya 'login' yang di-trim; password tidak pernah diubah.
+        $request->merge(['login' => is_string($request->input('login')) ? trim($request->input('login')) : $request->input('login')]);
+
         $credentials = $request->validate([
-            'login'    => ['required', 'string'],
-            'password' => ['required', 'string'],
+            'login'    => ['required', 'string', 'max:255'],
+            'password' => ['required', 'string', 'max:255'],
+        ], [
+            'login.required'    => 'Kode Akun atau email wajib diisi.',
+            'login.max'         => 'Kode Akun atau email maksimal 255 karakter.',
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.max'      => 'Kata sandi maksimal 255 karakter.',
         ]);
 
-        $loginInput = trim($credentials['login']);
+        $loginInput = $credentials['login'];
         $password   = $credentials['password'];
         $remember   = $request->boolean('remember');
+
+        // --- Pembatasan percobaan login ---
+        $throttleKey = Str::transliterate(Str::lower($loginInput).'|'.$request->ip());
+        $ipKey       = 'login-ip-fail|'.$request->ip();
+        $lockKey     = 'login-ip-lock|'.$request->ip();
+
+        if (Cache::has($lockKey)) {
+            return $this->loginBlocked($request, $loginInput, 'Akun terkunci sementara karena terlalu banyak percobaan gagal.', max(1, (int) (Cache::get($lockKey) - time())));
+        }
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            return $this->loginBlocked($request, $loginInput, 'Terlalu banyak percobaan login. Coba lagi dalam 1 menit.', RateLimiter::availableIn($throttleKey));
+        }
 
         // Cari berdasarkan Kode Akun (huruf besar) atau Email
         $user = User::where('nip', strtoupper($loginInput))
@@ -44,6 +68,14 @@ class AuthController extends Controller
         $ua = substr($request->userAgent() ?? '', 0, 255);
 
         if (!$user || !password_verify($password, $user->password)) {
+            RateLimiter::hit($throttleKey, 60);
+            // Lockout progresif: 10 kegagalan / 15 menit per IP => blokir IP 15 menit
+            $ipFails = RateLimiter::hit($ipKey, 900);
+            if ($ipFails >= 10) {
+                Cache::put($lockKey, time() + 900, 900);
+            }
+            $this->securityLog($request, $loginInput, 'gagal');
+
             // Catat kegagalan login ke login_logs
             DB::table('login_logs')->insert([
                 'user_id'      => $user?->id,
@@ -64,6 +96,9 @@ class AuthController extends Controller
                 ->withErrors(['login' => 'Akun Anda sedang dinonaktifkan atau ditangguhkan. Hubungi Koordinator Kampus.']);
         }
 
+        RateLimiter::clear($throttleKey);
+        RateLimiter::clear($ipKey);
+
         Auth::login($user, $remember);
         $request->session()->regenerate();
 
@@ -82,6 +117,38 @@ class AuthController extends Controller
         ]);
 
         return redirect()->route('greeting.show');
+    }
+
+    /**
+     * Respons 429 untuk login yang diblokir (HTML: redirect back, JSON: 429 + Retry-After).
+     */
+    private function loginBlocked(Request $request, string $loginInput, string $message, int $retryAfter)
+    {
+        $this->securityLog($request, $loginInput, 'diblokir');
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message], 429, ['Retry-After' => $retryAfter]);
+        }
+
+        // Status 429 tidak bisa dipakai pada redirect; render ulang halaman login dengan pesan error.
+        $request->flash();
+
+        return response()->view('auth.login', ['errors' => (new \Illuminate\Support\ViewErrorBag)->put('default', new \Illuminate\Support\MessageBag(['login' => $message]))], 429)
+            ->header('Retry-After', $retryAfter);
+    }
+
+    /**
+     * Catat ke channel 'security'. Password tidak pernah dicatat.
+     */
+    private function securityLog(Request $request, string $identifier, string $status): void
+    {
+        Log::channel('security')->warning('login', [
+            'timestamp'  => now()->toIso8601String(),
+            'ip'         => $request->ip(),
+            'user_agent' => substr($request->userAgent() ?? '', 0, 255),
+            'identifier' => substr($identifier, 0, 255),
+            'status'     => $status,
+        ]);
     }
 
     /**

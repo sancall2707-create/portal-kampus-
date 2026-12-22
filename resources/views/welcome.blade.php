@@ -137,7 +137,7 @@
                         <tr>
                             <th class="px-4 py-3 font-semibold">No</th>
                             <th class="px-4 py-3 font-semibold">Peran (Role)</th>
-                            <th class="px-4 py-3 font-semibold">NIP / Login</th>
+                            <th class="px-4 py-3 font-semibold">Kode Akun / Login</th>
                             <th class="px-4 py-3 font-semibold">Nama Pegawai & Jabatan</th>
                             <th class="px-4 py-3 font-semibold">Unit</th>
                             <th class="px-4 py-3 font-semibold">Cakupan Pengujian Wewenang</th>
@@ -169,7 +169,7 @@
         &copy; 2026 Yayasan Pangudi Luhur Kota Deltamas · SIAP PL Deltamas
     </footer>
 
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         function toggleTheme() {
             if (document.documentElement.classList.contains('dark')) {
                 document.documentElement.classList.remove('dark');

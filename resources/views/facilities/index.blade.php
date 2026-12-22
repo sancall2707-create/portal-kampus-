@@ -47,6 +47,28 @@
     </div>
 
 
+    @if(Auth::user()->hasAnyRole(['koordinator', 'tata_usaha', 'kepala_sekolah']))
+    <details class="group overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm dark:border-white/10 dark:bg-slate-800">
+        <summary class="flex cursor-pointer list-none items-center gap-3 bg-gradient-to-r from-blue-950 to-blue-600 p-4 text-white [&::-webkit-details-marker]:hidden"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 text-lg"><i class="bi bi-file-earmark-arrow-down-fill"></i></span><span class="min-w-0 flex-1"><span class="block text-sm font-bold leading-tight">Unduh Rekap Excel</span><span class="block text-[11px] text-blue-100">Pilih periode, lalu simpan ke Excel</span></span><i class="bi bi-chevron-down text-sm transition-transform group-open:rotate-180"></i></summary>
+        <form method="GET" action="{{ route('facility-admin.export') }}" class="grid grid-cols-2 gap-3 p-4 text-xs">
+            <label class="space-y-1"><span class="font-semibold text-slate-600 dark:text-slate-300">Dari</span>
+                <input type="date" name="dari" value="{{ now()->startOfMonth()->toDateString() }}" class="h-10 w-full rounded-xl border border-slate-200 px-3 dark:border-white/10 dark:bg-slate-900 dark:text-white"></label>
+            <label class="space-y-1"><span class="font-semibold text-slate-600 dark:text-slate-300">Sampai</span>
+                <input type="date" name="sampai" value="{{ now()->endOfMonth()->toDateString() }}" class="h-10 w-full rounded-xl border border-slate-200 px-3 dark:border-white/10 dark:bg-slate-900 dark:text-white"></label>
+            <label class="space-y-1"><span class="font-semibold text-slate-600 dark:text-slate-300">Jenis</span>
+                <select name="kategori" class="h-10 w-full rounded-xl border border-slate-200 px-3 dark:border-white/10 dark:bg-slate-900 dark:text-white">
+                    <option value="all">Semua</option><option value="Ruang">Ruang</option><option value="Rohani">Rohani</option><option value="Kendaraan">Kendaraan</option><option value="Peralatan">Peralatan</option>
+                </select></label>
+            <label class="space-y-1"><span class="font-semibold text-slate-600 dark:text-slate-300">Status</span>
+                <select name="status" class="h-10 w-full rounded-xl border border-slate-200 px-3 dark:border-white/10 dark:bg-slate-900 dark:text-white">
+                    <option value="all">Disetujui + menunggu</option><option value="approved">Disetujui saja</option><option value="rejected">Ditolak</option><option value="cancelled">Dibatalkan</option>
+                </select></label>
+            <button class="col-span-2 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-900 to-blue-600 text-sm font-bold text-white shadow-md shadow-blue-600/20 active:scale-[.98]"><i class="bi bi-cloud-arrow-down-fill"></i> Unduh Excel (.xlsx)</button>
+        </form>
+    </details>
+    @endif
+
+
     <!-- Segmented tabs -->
     <div class="grid grid-cols-3 gap-1 rounded-2xl bg-slate-100 p-1 text-xs dark:bg-slate-800/70">
         @foreach($mainTabs as $key => $t)

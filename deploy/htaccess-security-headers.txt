@@ -1,0 +1,9 @@
+# Fallback Apache/LiteSpeed: tempel ke public/.htaccess
+<IfModule mod_headers.c>
+    Header always setifempty Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    Header always setifempty X-Frame-Options "SAMEORIGIN"
+    Header always setifempty X-Content-Type-Options "nosniff"
+    Header always setifempty Referrer-Policy "strict-origin-when-cross-origin"
+    Header always setifempty Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()"
+    Header always setifempty X-Permitted-Cross-Domain-Policies "none"
+</IfModule>

@@ -4,11 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Surat Izin Fasilitas — {{ $booking->booking_code }}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/tailwind.css') }}?v=1">
+    <link rel="stylesheet" href="{{ asset('css/vendor.css') }}?v=1">
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
         .font-mono { font-family: 'JetBrains Mono', monospace; }
@@ -76,7 +73,7 @@
             <!-- Data Pemohon -->
             <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-2 font-mono text-[11px] print-keep">
                 <div>Nama Pemohon: <strong class="text-slate-900 block font-sans font-bold text-xs">{{ $booking->requester_name }}</strong></div>
-                <div>NIP / Identitas: <strong class="text-slate-900 block">{{ $booking->requester_nip ?? '-' }}</strong></div>
+                <div>Kode Akun / Identitas: <strong class="text-slate-900 block">{{ $booking->requester_nip ?? '-' }}</strong></div>
                 <div>Unit / Instansi: <strong class="text-slate-900 block font-sans font-semibold">{{ $booking->unit_name ?? ($booking->organization_name ?? 'Kampus PL Deltamas') }}</strong></div>
                 <div>PIC Lapangan: <strong class="text-slate-900 block font-sans font-semibold">{{ $booking->pic_name }} (WA: {{ $booking->pic_phone }})</strong></div>
             </div>

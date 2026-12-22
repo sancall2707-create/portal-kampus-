@@ -28,8 +28,19 @@ class AppServiceProvider extends ServiceProvider
 
             if (Auth::check()) {
                 $id = Auth::id();
+                $now = now();
                 $badges['announcements'] = DB::table('announcement_recipients')
-                    ->where('user_id', $id)->whereNull('read_at')->count();
+                    ->join('announcements', 'announcements.id', '=', 'announcement_recipients.announcement_id')
+                    ->where('announcement_recipients.user_id', $id)
+                    ->whereNull('announcement_recipients.read_at')
+                    ->where('announcements.status', 'published')
+                    ->where('announcements.publish_at', '<=', $now)
+                    ->where(function ($q) use ($now) {
+                        $q->whereNull('announcements.display_until')
+                          ->orWhere('announcements.display_until', '>=', $now);
+                    })
+                    ->whereNull('announcements.deleted_at')
+                    ->count();
                 $badges['messages'] = DB::table('private_messages')
                     ->where('recipient_id', $id)->whereNull('read_at')
                     ->whereNull('deleted_by_recipient_at')->count();

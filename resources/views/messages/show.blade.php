@@ -48,6 +48,9 @@
             <h1 class="font-display text-xl sm:text-3xl text-slate-900 dark:text-white leading-snug">
                 {{ $message->subject }}
             </h1>
+            @if($message->edited_at)
+                <span class="text-[11px] italic text-slate-500 dark:text-slate-400">Diedit {{ $message->edited_at->translatedFormat('d M Y, H:i') }} WIB</span>
+            @endif
         </div>
 
         <!-- Sender & Recipient Box -->
@@ -77,6 +80,22 @@
                 {{ $message->body }}
             </div>
         </div>
+
+        @if($user->id === $message->sender_id)
+            <details class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-slate-900/60">
+                <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300"><i class="bi bi-pencil-square mr-1"></i>Edit Pesan</summary>
+                <form action="{{ route('messages.update', $message->id) }}" method="POST" class="mt-3 space-y-3">
+                    @csrf
+                    @method('PUT')
+                    <input type="text" name="subject" maxlength="200" required value="{{ old('subject', $message->subject) }}" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-white/10 dark:bg-slate-800 dark:text-white">
+                    <textarea name="body" rows="6" maxlength="5000" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-white/10 dark:bg-slate-800 dark:text-white">{{ old('body', $message->body) }}</textarea>
+                    @if($batchRecipients && $batchRecipients->count() > 1)
+                        <p class="text-[11px] text-slate-500">Perubahan berlaku untuk semua {{ $batchRecipients->count() }} penerima.</p>
+                    @endif
+                    <button type="submit" class="inline-flex h-10 items-center justify-center rounded-xl bg-brand px-4 text-sm font-bold">Simpan Perubahan</button>
+                </form>
+            </details>
+        @endif
 
         <!-- Panel Status Tugas (khusus penerima instruksi) -->
         @if($user->id === $message->recipient_id && $message->isTask())
@@ -131,7 +150,7 @@
             <div class="pt-3 border-t border-slate-100 dark:border-white/5 flex flex-col gap-2 sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
                 <div class="flex items-center gap-1.5 font-mono">
                     <i class="bi bi-shield-check text-emerald-500 text-base"></i>
-                    <span>Terkonfirmasi: Pesan ini hanya dapat dibaca oleh Anda & {{ $message->sender->name }}</span>
+                    <span>Terkonfirmasi: Pesan ini dapat dibaca oleh Anda, {{ $message->sender->name }}, dan Koordinator</span>
                 </div>
                 @if($message->isRead())
                     <div class="text-emerald-600 dark:text-emerald-400 font-mono text-[11px] flex items-center gap-1">

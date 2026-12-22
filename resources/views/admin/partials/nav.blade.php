@@ -20,6 +20,6 @@
         @endforeach
     </div>
 </nav>
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
     document.querySelector('#adminTabsScroll .is-active')?.scrollIntoView({inline: 'center', block: 'nearest'});
 </script>

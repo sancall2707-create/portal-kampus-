@@ -170,6 +170,13 @@ class FacilityController extends Controller
             ]);
         }
 
+        // Peserta tidak boleh melebihi kapasitas fasilitas
+        if ($facility->capacity && isset($validated['participants']) && (int) $validated['participants'] > (int) $facility->capacity) {
+            return back()->withInput()->withErrors([
+                'participants' => "Tidak dapat mengajukan: jumlah peserta ({$validated['participants']}) melebihi kapasitas {$facility->name} yaitu {$facility->capacity} orang. Kurangi peserta atau pilih fasilitas lain.",
+            ]);
+        }
+
         if ($user->user_type === 'external' && $facility->visibility !== 'public') {
             abort(403, 'Fasilitas ini hanya diperuntukkan bagi kalangan internal sekolah.');
         }
@@ -177,8 +184,8 @@ class FacilityController extends Controller
         $startAt = Carbon::parse($validated['start_at']);
         $endAt   = Carbon::parse($validated['end_at']);
 
-        // Jeda buffer pembersihan/persiapan 15 menit (PRD Migrasi 3)
-        $bufferMinutes = 15;
+        // Jeda antar peminjaman 2 jam (PRD Migrasi 3)
+        $bufferMinutes = 120;
         $checkStart = $startAt->copy()->subMinutes($bufferMinutes);
         $checkEnd   = $endAt->copy()->addMinutes($bufferMinutes);
 
@@ -200,7 +207,7 @@ class FacilityController extends Controller
             if ($conflict) {
                 return [
                     'status' => 'error',
-                    'message' => 'Jadwal bentrok: Fasilitas ini sudah dipesan pada rentang jam tersebut (termasuk jeda buffer persiapan 15 menit).'
+                    'message' => 'Jadwal bentrok: Fasilitas ini sudah dipesan pada rentang jam tersebut (wajib ada jeda 2 jam antar peminjaman; pengajuan berikutnya paling cepat 2 jam setelah peminjaman sebelumnya selesai).'
                 ];
             }
 
@@ -209,16 +216,16 @@ class FacilityController extends Controller
                 ->where('facility_id', $facility->id)
                 ->where('blocks_booking', true)
                 ->whereNull('deleted_at')
-                ->where(function ($q) use ($startAt, $endAt) {
-                    $q->where('start_at', '<', $endAt)
-                      ->where('end_at', '>', $startAt);
+                ->where(function ($q) use ($checkStart, $checkEnd) {
+                    $q->where('start_at', '<', $checkEnd)
+                      ->where('end_at', '>', $checkStart);
                 })
                 ->first();
 
             if ($agendaConflict) {
                 return [
                     'status' => 'error',
-                    'message' => 'Jadwal bentrok: Terdapat agenda resmi kampus/unit yang memblokir fasilitas ini.'
+                    'message' => 'Jadwal bentrok: Terdapat agenda resmi kampus/unit yang memblokir fasilitas ini (termasuk jeda 2 jam).'
                 ];
             }
 

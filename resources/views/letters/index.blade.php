@@ -213,7 +213,7 @@
     </div>
 </div>
 
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
     function toggleDirection(val) {
         const cont = document.getElementById('extNumberContainer');
         if (val === 'in') {

@@ -79,11 +79,55 @@
         @endif
     </section>
 
+    @if($user->hasAnyRole(['koordinator', 'kepala_sekolah', 'tata_usaha']))
+    <!-- Unduh rekap Excel -->
+    <details class="group overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm dark:border-white/10 dark:bg-slate-800">
+        <summary class="flex cursor-pointer list-none items-center gap-3 bg-gradient-to-r from-blue-950 to-blue-600 p-4 text-white [&::-webkit-details-marker]:hidden"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 text-lg"><i class="bi bi-file-earmark-arrow-down-fill"></i></span><span class="min-w-0 flex-1"><span class="block text-sm font-bold leading-tight">Unduh Rekap Excel</span><span class="block text-[11px] text-blue-100">Pilih periode, lalu simpan ke Excel</span></span><i class="bi bi-chevron-down text-sm transition-transform group-open:rotate-180"></i></summary>
+        <form method="GET" action="{{ route('leaves.export') }}" class="grid grid-cols-2 gap-3 p-4 text-xs">
+            <label class="space-y-1"><span class="font-semibold text-slate-600 dark:text-slate-300">Dari</span>
+                <input type="date" name="dari" value="{{ now()->startOfMonth()->toDateString() }}" class="h-10 w-full rounded-xl border border-slate-200 px-3 dark:border-white/10 dark:bg-slate-900 dark:text-white"></label>
+            <label class="space-y-1"><span class="font-semibold text-slate-600 dark:text-slate-300">Sampai</span>
+                <input type="date" name="sampai" value="{{ now()->endOfMonth()->toDateString() }}" class="h-10 w-full rounded-xl border border-slate-200 px-3 dark:border-white/10 dark:bg-slate-900 dark:text-white"></label>
+            <label class="col-span-2 space-y-1"><span class="font-semibold text-slate-600 dark:text-slate-300">Status</span>
+                <select name="status" class="h-10 w-full rounded-xl border border-slate-200 px-3 dark:border-white/10 dark:bg-slate-900 dark:text-white">
+                    <option value="all">Disetujui + menunggu</option>
+                    <option value="approved">Disetujui saja</option>
+                    <option value="rejected">Ditolak</option>
+                    <option value="cancelled">Dibatalkan</option>
+                </select></label>
+            <button class="col-span-2 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-900 to-blue-600 text-sm font-bold text-white shadow-md shadow-blue-600/20 active:scale-[.98]"><i class="bi bi-cloud-arrow-down-fill"></i> Unduh Excel (.xlsx)</button>
+        </form>
+    </details>
+    @endif
+
+    <!-- Aktif / Arsip -->
+    <div class="flex items-center gap-2 text-xs">
+        <a href="{{ route('leaves.index') }}" class="inline-flex h-9 items-center gap-1.5 rounded-xl border px-4 font-semibold {{ !$isArchive ? 'bg-brand border-transparent text-white' : 'border-slate-200 bg-white text-slate-600 dark:border-white/10 dark:bg-slate-800 dark:text-slate-300' }}">
+            <i class="bi bi-calendar-check"></i> Aktif
+        </a>
+        <a href="{{ route('leaves.index', ['arsip' => 1]) }}" class="inline-flex h-9 items-center gap-1.5 rounded-xl border px-4 font-semibold {{ $isArchive ? 'bg-slate-700 border-transparent text-white' : 'border-slate-200 bg-white text-slate-600 dark:border-white/10 dark:bg-slate-800 dark:text-slate-300' }}">
+            <i class="bi bi-archive"></i> Arsip <span class="rounded-full bg-black/10 px-1.5 text-[10px]">{{ $archiveCount }}</span>
+        </a>
+    </div>
+
+    @if($isArchive)
+        <div class="-mx-4 sm:mx-0 overflow-x-auto no-scrollbar">
+            <div class="flex w-max items-center gap-2 px-4 sm:px-0 text-xs">
+                <a href="{{ route('leaves.index', ['arsip' => 1]) }}" class="inline-flex h-8 items-center whitespace-nowrap rounded-full border px-3 font-semibold {{ !$monthFilter ? 'bg-slate-700 border-transparent text-white' : 'border-slate-200 bg-white text-slate-600 dark:border-white/10 dark:bg-slate-800 dark:text-slate-300' }}">Semua bulan</a>
+                @foreach($archiveMonths as $ym)
+                    <a href="{{ route('leaves.index', ['arsip' => 1, 'bulan' => $ym]) }}" class="inline-flex h-8 items-center whitespace-nowrap rounded-full border px-3 font-semibold {{ $monthFilter === $ym ? 'bg-slate-700 border-transparent text-white' : 'border-slate-200 bg-white text-slate-600 dark:border-white/10 dark:bg-slate-800 dark:text-slate-300' }}">
+                        {{ \Carbon\Carbon::createFromFormat('Y-m', $ym)->translatedFormat('F Y') }}
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     <!-- Filter: satu baris, geser horizontal (LV-06) -->
     <div class="-mx-4 sm:mx-0 overflow-x-auto no-scrollbar fade-x">
         <div class="flex w-max items-center gap-2 px-4 sm:px-0 text-xs">
             @foreach($tabs as $key => $tab)
-                <a href="{{ route('leaves.index', ['status' => $key]) }}"
+                <a href="{{ route('leaves.index', array_filter(['status' => $key, 'arsip' => $isArchive ? 1 : null, 'bulan' => $monthFilter])) }}"
                    class="inline-flex h-9 items-center whitespace-nowrap rounded-full border px-4 font-semibold transition {{ $statusFilter === $key ? $tab['on'] : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300' }}">
                     {{ $tab['label'] }}
                 </a>

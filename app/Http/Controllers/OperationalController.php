@@ -244,6 +244,7 @@ class OperationalController extends Controller
                     'body'    => "{$user->name} menekan panic button" . ($unitCode ? " ({$unitCode})" : '') . '. Segera cek!',
                     'url'     => route('operational.index', ['tab' => 'panic']),
                     'urgent'  => true,
+                    'alert_id' => $alertId,
                 ];
                 User::whereIn('id', $urgentRecipients)->where('id', '!=', $user->id)->get()
                     ->each(fn ($u) => $push->sendToUser($u, $payload));
@@ -254,6 +255,49 @@ class OperationalController extends Controller
 
         return redirect()->route('operational.index', ['tab' => 'panic'])
             ->with('success', 'SINYAL PANIC BUTTON TELAH AKTIF! Notifikasi darurat dikirimkan ke pimpinan.');
+    }
+
+    /**
+     * Alarm darurat aktif yang belum dikonfirmasi user ini (dipoll oleh app).
+     */
+    public function panicActive(Request $request)
+    {
+        $rows = DB::table('panic_alert_recipients as r')
+            ->join('panic_alerts as a', 'a.id', '=', 'r.alert_id')
+            ->join('users as t', 't.id', '=', 'a.triggered_by')
+            ->where('r.user_id', Auth::id())
+            ->whereNull('r.acknowledged_at')
+            ->where('a.status', 'active')
+            ->where('a.triggered_at', '>=', now()->subHours(12))
+            ->select('a.id', 'a.location_text', 'a.note', 'a.triggered_at', 't.name as trigger_name')
+            ->get();
+
+        return response()->json(['alerts' => $rows]);
+    }
+
+    /**
+     * Konfirmasi alarm. Alarm berhenti total setelah Kepala Sekolah DAN Koordinator konfirmasi.
+     */
+    public function panicAck(Request $request, $id)
+    {
+        $user = Auth::user();
+        $updated = DB::table('panic_alert_recipients')
+            ->where('alert_id', $id)->where('user_id', $user->id)->whereNull('acknowledged_at')
+            ->update(['acknowledged_at' => now(), 'updated_at' => now()]);
+
+        $closed = false;
+        $alert = DB::table('panic_alerts')->where('id', $id)->first();
+        if ($alert && $alert->status === 'active') {
+            $acked = DB::table('panic_alert_recipients')->where('alert_id', $id)->whereNotNull('acknowledged_at')->pluck('user_id');
+            $hasKepsek = User::role('kepala_sekolah')->whereIn('id', $acked)->exists();
+            $hasKoord = User::role('koordinator')->whereIn('id', $acked)->exists();
+            if ($hasKepsek && $hasKoord) {
+                DB::table('panic_alerts')->where('id', $id)->update(['status' => 'acknowledged', 'updated_at' => now()]);
+                $closed = true;
+            }
+        }
+
+        return response()->json(['success' => true, 'acknowledged' => $updated > 0, 'alert_closed' => $closed]);
     }
 
     /**

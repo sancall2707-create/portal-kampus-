@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Masuk — SIAP PL Deltamas</title>
     @include('partials.design-head')
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         // Login ikut tema tersimpan; belum pernah diatur = terang.
         (function () {
             var dark = localStorage.getItem('theme') === 'dark';
@@ -53,8 +53,8 @@
 
             <form action="{{ route('login.post') }}" method="POST" class="mt-6" onsubmit="this.querySelector('button[type=submit]').classList.add('btn-loading')">
                 @csrf
-                <label for="login" class="mb-2 block text-sm font-semibold text-slate-900 dark:text-slate-100">NIP Pegawai / Email</label>
-                <input type="text" id="login" name="login" value="{{ old('login') }}" placeholder="Masukkan NIP atau email Anda" required autofocus autocomplete="username" class="h-11 w-full rounded-xl border border-[#dce3ee] bg-white px-4 dark:border-slate-600 dark:bg-slate-900/80 dark:text-white dark:placeholder-slate-400 text-sm text-slate-900 placeholder-slate-500">
+                <label for="login" class="mb-2 block text-sm font-semibold text-slate-900 dark:text-slate-100">Kode Akun Pegawai / Email</label>
+                <input type="text" id="login" name="login" value="{{ old('login') }}" placeholder="Masukkan Kode Akun atau email Anda" required autofocus autocomplete="username" class="h-11 w-full rounded-xl border border-[#dce3ee] bg-white px-4 dark:border-slate-600 dark:bg-slate-900/80 dark:text-white dark:placeholder-slate-400 text-sm text-slate-900 placeholder-slate-500">
 
                 <label for="password" class="mb-2 mt-4 block text-sm font-semibold text-slate-900 dark:text-slate-100">Kata Sandi</label>
                 <div class="relative">
@@ -96,7 +96,7 @@
         </div>
     </main>
 
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         function fillTest(nip, pwd) {
             document.getElementById('login').value = nip;
             document.getElementById('password').value = pwd;

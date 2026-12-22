@@ -1,0 +1,4 @@
+Contact: mailto:GANTI-DENGAN-EMAIL-ADMIN@siappl.web.id
+Expires: 2027-12-22T00:00:00.000Z
+Preferred-Languages: id, en
+Canonical: https://siappl.web.id/.well-known/security.txt
